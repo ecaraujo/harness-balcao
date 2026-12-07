@@ -16,7 +16,7 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - O que aconteceu: a segunda execução de `npm run seed` falhou com `P2002`
   na constraint única de `User.email`, porque a seed usa `create`.
 - Mudança no harness: tornar a seed idempotente com upsert e criação condicional dos chamados (`api/prisma/seed.ts`, grupo 2).
-- Commit: pendente do commit de harness da correção.
+- Commit: `aefe090` (`git show --stat aefe090`).
 
 ## 3. O CLAUDE.md recomenda caminhos e comando inexistentes
 - Agente: Codex
