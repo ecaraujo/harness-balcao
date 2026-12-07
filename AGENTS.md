@@ -27,6 +27,7 @@
 - Não use supressões de lint/tipo nem exclusões que escondam `api/src/` ou `web/src/`.
 - Não mate processos por porta; use `npm run down` na cópia certa.
 - Ao gerar Markdown pelo shell, use heredoc literal ou patch para preservar crases.
+- Em shells aninhados, confira o quoting de `$` e crases para o shell interno.
 
 ## Detalhes
 - [Ambiente](docs/ambiente.md), [gates](docs/gates.md), [incidentes](docs/incidentes.md) e [ENUNCIADO](ENUNCIADO.md).
