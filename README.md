@@ -76,7 +76,7 @@ Para aplicar e desfazer os exemplos versionados das regras próprias:
 npm run gates:exemplos
 ```
 
-Esse comando cobre G11 (`scripts/gates/exemplos/G11-worker-com-prisma/`), G12 (`G12-url-fixa-no-front/` e `G12-pasta-tmp-na-api/`) e G13 (`G13-agents-cita-caminho-inexistente/`). As variações de G1–G10 rodam com `npm run gates:exemplos -- --variacoes`. Para testar o kit original do repositório base, com ambiente preparado e Git limpo:
+Esse comando cobre G11 (`scripts/gates/exemplos/G11-worker-com-prisma/`), G12 (`G12-url-fixa-no-front/` e `G12-pasta-tmp-na-api/`) e G13 (`G13-agents-cita-caminho-inexistente/`). As variações de G1–G11 rodam com `npm run gates:exemplos -- --variacoes`, incluindo import Prisma plantado em `api/prisma/`. Dependency-cruiser analisa `api/src`, `api/prisma`, `api/test`, `web/src` e `web/vite.config.ts`; `node_modules` permanece como alvo de resolução de imports, sem ser percorrido. O coletor AST complementa imports no código-fonte da API e do front. Para testar o kit original do repositório base, com ambiente preparado e Git limpo:
 
 ```sh
 bash kit-gates/verificar.sh . "npm run gates"

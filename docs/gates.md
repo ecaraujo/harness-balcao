@@ -22,10 +22,12 @@ G11 protege a fronteira de persistência: a seed e o worker já precisaram deixa
 
 O coletor AST complementa as regras de import para reconhecer formas como `import type`, `require`, `import()` e `typeof import()`. `tsPreCompilationDeps: true` em `.dependency-cruiser.cjs` preserva imports apenas de tipo. A variação `npm run gates:exemplos -- --variacoes` verifica essas formas além dos casos do kit.
 
+Dependency-cruiser recebe explicitamente `api/src`, `api/prisma`, `api/test`, `web/src` e `web/vite.config.ts`. `node_modules` participa da resolução de alvos como `@prisma/client` e `openai`, mas `doNotFollow` impede percorrer o conteúdo dos pacotes. O coletor AST analisa fontes de `api/src` e `web/src`; por isso G11 também precisa do grafo para identificar imports fora de `api/src`, como `api/prisma/seed.ts`.
+
 ## Auditoria de escopo
 
 - `git grep -n -E "eslint-disable|@ts-ignore|@ts-expect-error|@ts-nocheck" -- api/src web/src` não encontrou supressões.
-- ESLint ignora somente `node_modules/` e `dist/`; dependency-cruiser exclui os mesmos artefatos gerados/instalados. Nenhum deles remove arquivos de `api/src/` ou `web/src/`.
+- ESLint ignora somente `node_modules/` e `dist/`; dependency-cruiser exclui somente dist/; node_modules permanece no grafo, sem ser seguido. Nenhum deles remove arquivos de `api/src/` ou `web/src/`.
 - `api/knip.json` e `web/knip.json` declaram entradas e projetos que incluem o código-fonte completo; não usam `ignore`, `ignoreExportsUsedInFile` nem `ignoreDependencies`.
 - Os dois `tsconfig.json` incluem as pastas `src`; o Vitest inclui `src/**/*.test.ts`, como exige o contrato.
 - G5 e G12 deixam de aplicar suas verificações apenas em `api/src/config/` e `web/src/config/`, onde a configuração por cópia é definida. Essas são as exceções intencionais das regras.
