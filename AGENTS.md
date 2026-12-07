@@ -21,6 +21,7 @@
 
 ## Cuidados para validações
 - No WSL, prefira `git grep` ou `grep`; `rg` pode não estar instalado.
+- Antes de abrir um arquivo interno do kit, confirme o caminho com `find kit-gates/violacoes -name manifesto`.
 - Se o kit der erro de CRLF após alternar Windows/WSL, restaure `kit-gates/verificar.sh` com `git checkout -- kit-gates/verificar.sh`.
 - Para sinais de processo no WSL, use uma chamada `wsl ... -- kill -TERM <pid>` direta; evite laços e redirecionamentos em quoting aninhado.
 - Use patch de arquivo para Markdown com crases; não embuta esse texto em comando shell.
