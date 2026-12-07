@@ -33,6 +33,7 @@ Central de chamados: clientes abrem chamados, a triagem roda em worker separado,
 - `find kit-gates/violacoes -name manifesto` lista os exemplos do kit antes de abrir um arquivo interno.
 - Se o kit falhar com CRLF após alternar shells, restaure `kit-gates/verificar.sh` com `git checkout -- kit-gates/verificar.sh`.
 - Leia regras com `cat docs/gates.md`; execute cada comando no shell indicado (`psql -c` no WSL) e edite Markdown com patch de arquivo.
+- Antes de combinar opções de uma CLI, confira a ajuda para o modo exato com e sem argumentos.
 - Em clone descartável, configure identidade Git local antes dos commits de teste; digite os `printf` literais do hook no shell WSL.
 - Rode `node scripts/ambiente/browser-flow-check.mjs` no Windows host onde o Chrome foi iniciado.
 - Ao mover cópias entre filesystems, clone normalmente, sem `--local`.
