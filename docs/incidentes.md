@@ -1,5 +1,12 @@
 # Incidentes do harness
 
+## Incidente 21 — busca com `rg` indisponível no WSL
+
+- **O que aconteceu:** a consulta inicial ao design falhou com `rg: command not found` no Ubuntu WSL.
+- **Causa:** presumi que `ripgrep` estivesse instalado, embora não faça parte dos pré-requisitos do enunciado.
+- **Mudança no harness:** AGENTS.md orienta usar `git grep` ou `grep` no WSL quando `rg` não estiver instalado.
+- **Commit:** `ae6279d` (`git show --stat ae6279d`).
+
 Rascunho de incidentes observados no baseline. Os hashes serão preenchidos em
 um commit posterior ao commit de cada correção de harness, conforme D15.
 
