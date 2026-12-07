@@ -52,3 +52,9 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - Mudança no harness: documentar uma consulta repetível com literais SQL
   delimitados corretamente em `docs/ambiente.md` (grupo 9).
 - Commit: pendente do commit de harness da correção.
+## Incidente 7 — gravação de arquivos no WSL
+
+- **O que aconteceu:** a gravação dos módulos do grupo 3 por um `bash -lc` embutido em PowerShell teve interpolação das expressões JavaScript pelo shell e a tentativa falhou.
+- **Causa:** uso de uma camada de quoting aninhada para um heredoc com crases e `${...}`.
+- **Mudança no harness:** os módulos são mantidos como arquivos versionados e verificados com `node --test`; a implementação foi gravada usando patch de arquivo, sem shell intermediário.
+- **Commit:** `d093ce9` (`git show --stat d093ce9`).
