@@ -14,6 +14,13 @@
 - **Mudança no harness:** AGENTS.md explica como restaurar o script de teste em LF quando houver alternância entre Windows e WSL.
 - **Commit:** `601c527` (`git show --stat 601c527`).
 
+## Incidente 23 — comando de sinal com quoting aninhado
+
+- **O que aconteceu:** um comando composto para aguardar e inspecionar o processo do kit falhou no parser Bash antes de executar.
+- **Causa:** usei sintaxe de loop e redirecionamento dentro de quoting PowerShell/WSL.
+- **Mudança no harness:** AGENTS.md recomenda enviar sinais pelo `wsl ... -- kill` direto, sem quoting intermediário.
+- **Commit:** `d9d7a53` (`git show --stat d9d7a53`).
+
 Rascunho de incidentes observados no baseline. Os hashes serão preenchidos em
 um commit posterior ao commit de cada correção de harness, conforme D15.
 
