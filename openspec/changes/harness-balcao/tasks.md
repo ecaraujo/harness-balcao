@@ -76,7 +76,7 @@
 ## 7. Gates — hook de pre-commit (Req. 2)
 
 - [x] 7.1 Criar `.githooks/pre-commit` exatamente como D12 (comentários dizendo que roda G1 tipos e G2 lint; `exec node scripts/gates/run.mjs --only G1,G2,G4,G5,G6,G7,G8,G9,G11,G12`), LF, com bit executável no índice (`git update-index --chmod=+x .githooks/pre-commit`). Verificar: `git ls-files -s .githooks/pre-commit` mostra modo `100755`.
-- [ ] 7.2 Testar o hook num **clone novo** depois de `npm run up`: `printf "export const total: number = 'muitos'\n" > api/src/services/teste-hook.ts && git add api/src/services/teste-hook.ts && git commit -m "teste do hook"` → bloqueado; `git reset -q && rm api/src/services/teste-hook.ts`; repetir com `printf "export function f(): number {\n  const sobra = 1\n  return 2\n}\n"` → bloqueado; desfazer. Verificar também que um commit limpo passa. Commitar `harness: hook de pre-commit`.
+- [x] 7.2 Testar o hook num **clone novo** depois de `npm run up`: `printf "export const total: number = 'muitos'\n" > api/src/services/teste-hook.ts && git add api/src/services/teste-hook.ts && git commit -m "teste do hook"` → bloqueado; `git reset -q && rm api/src/services/teste-hook.ts`; repetir com `printf "export function f(): number {\n  const sobra = 1\n  return 2\n}\n"` → bloqueado; desfazer. Verificar também que um commit limpo passa. Commitar `harness: hook de pre-commit`.
 
 ## 8. Gates — robustez, regras próprias e exemplos (Req. 2)
 
