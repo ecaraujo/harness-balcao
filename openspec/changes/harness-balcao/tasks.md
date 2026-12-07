@@ -1,0 +1,113 @@
+# Tasks
+
+> **Para o implementador (Codex)** — leia antes de começar:
+> - Fonte de verdade: `ENUNCIADO.md`. Detalhes de "como": `design.md` (decisões D1–D16). Comportamento exigido: `specs/*/spec.md`.
+> - **Siga a ordem dos grupos.** Ela é a ordem do ENUNCIADO (Req. 1 → Req. 2 → Req. 3 → Req. 4). Não pule para a documentação antes dos gates, nem corrija o código antes de as regras existirem.
+> - **Ignore o `CLAUDE.md` atual**: ele mente (cita `npm run migrate`, `api/src/controllers/`, `api/tests/`, axios…). Ele será substituído no grupo 9.
+> - Ambiente: Linux/macOS ou **WSL** (Ubuntu) com Docker. Não use recursos só do Windows nem do Git Bash. Scripts de shell com LF.
+> - Instale dependências só com `npm ci` (ou `npm uninstall <pkg>` quando a tarefa mandar remover uma dependência). Nunca `npm install` solto — ele reescreve os lockfiles.
+> - **Não mude o comportamento da API** (rotas, corpos, status, códigos e mensagens de erro, ordem das verificações). A suíte `blackbox/` é o contrato: rode-a contra a sua cópia ao fim de cada grupo que mexe em `api/`.
+> - **Proibido** esconder violação: nada de `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, nem `ignore`/`exclude` que tire arquivo de `api/src` ou `web/src` de qualquer ferramenta.
+> - Não renomeie nem mova: `api/src/main.ts`, `api/src/{config,domain,http,services,repositories,integrations}/`, `api/src/jobs/triage-worker.ts`, `web/src/`, `web/src/main.tsx`, padrão `api/src/**/*.test.ts`.
+> - Commits pequenos, em português, um por tarefa ou grupo. Depois que o hook existir (grupo 7), **nunca** use `--no-verify`.
+> - **Registro de incidentes**: sempre que você (agente) errar de verdade — comando que não existe, regra de gate que não pegava algo, hook quebrado, seed duplicando, etc. — anote no rascunho `docs/incidentes.md` na hora (o que aconteceu, causa) e faça a correção do harness em commit próprio `harness: …`. Não invente incidentes.
+
+## 0. Linha de base (antes de mudar qualquer coisa)
+
+- [x] 0.1 Subir o Balcão uma vez **seguindo o README atual** (seis passos, três terminais) e anotar em `docs/incidentes.md` (rascunho, não commitar ainda se preferir) os atritos reais encontrados. Verificar: `curl http://localhost:4000/api/health` responde `{"status":"ok","db":"ok"}`.
+- [x] 0.2 Rodar a suíte caixa-preta contra essa subida (`cd blackbox && npm ci && npm test`) e guardar o resultado como referência do contrato. Verificar: todos os testes passam; anotar a contagem de testes.
+- [x] 0.3 Rodar `npm run seed` em `api/` uma segunda vez para reproduzir a falha da seed (Unique constraint). Verificar: falha reproduzida e registrada como motivação do grupo 2. Derrubar tudo (`Ctrl+C` nos terminais e `docker compose down`).
+
+## 1. Ambiente — base da cópia (Req. 1)
+
+- [ ] 1.1 Criar `package.json` na raiz conforme D1 (private, `type: module`, `engines.node >=22`, scripts `up`, `down`, `gates`, `gates:exemplos`, `test:harness`) **sem** devDependencies ainda; criar `.gitattributes` (D12: `* text=auto eol=lf`). Verificar: `npm run` lista os scripts; `git ls-files --eol` mostra LF para scripts.
+- [ ] 1.2 Atualizar `.gitignore` com `.balcao/`, `web/.env.local`, `*.local`, mantendo `node_modules`, `.env`, `dist`. Verificar: `git check-ignore .balcao/x web/.env.local api/.env` retorna os três.
+- [ ] 1.3 Parametrizar `docker-compose.yml` conforme D4 (porta `${BALCAO_DB_PORT:-5432}`, healthcheck `pg_isready`, sem `container_name`). Verificar: `BALCAO_DB_PORT=55432 docker compose -p balcao-teste up -d --wait` sobe saudável em 55432; `docker compose -p balcao-teste down -v`.
+- [ ] 1.4 Tornar a origem do CORS configurável: adicionar `CORS_ORIGIN` (padrão `http://localhost:5173`) em `api/src/config/env.ts` e usá-la em `api/src/http/app.ts` (a refatoração completa de config vem no grupo 6; aqui é o mínimo para isolar cópias). Atualizar `api/.env.example` (D5). Verificar: com `CORS_ORIGIN=http://localhost:5999`, `curl -si -H 'Origin: http://localhost:5999' <api>/api/health` devolve `Access-Control-Allow-Origin: http://localhost:5999`.
+- [ ] 1.5 `web/vite.config.ts`: porta de `process.env.WEB_PORT` com fallback 5173 e `strictPort: true` (D5/D10). Verificar: `WEB_PORT=5999 npm run dev` em `web/` sobe na 5999.
+
+## 2. Ambiente — seed idempotente (Req. 1)
+
+- [ ] 2.1 Reescrever `api/prisma/seed.ts` conforme D8 (upsert dos 3 usuários com update de `name`, `role`, `passwordHash`; chamados de exemplo criados só se não existirem por `title`+`customerId`; mesmos dados e mesma linha `seed ok: …`). Nesta etapa a seed ainda pode usar o `PrismaClient` próprio; ela passa a usar `src/repositories/prisma` no grupo 6 (G11). Verificar: rodar `npm run seed` **três vezes** seguidas no mesmo banco — todas com código 0; `SELECT email, count(*) FROM "User" GROUP BY email` dá 1 para cada conta; `SELECT title, count(*) FROM "Ticket" GROUP BY title` dá 1 para cada chamado de exemplo.
+- [ ] 2.2 Verificar login das três contas após a terceira seed (`POST /api/auth/login`), e commitar `harness: seed idempotente`.
+
+## 3. Ambiente — `npm run up` e `npm run down` (Req. 1)
+
+- [ ] 3.1 Implementar `scripts/ambiente/lib/` (só módulos nativos do Node): identidade da cópia e estado (D2), alocação de portas com reserva das outras worktrees (D3), wrapper de `spawn` que nunca lança e devolve exit code, leitura/escrita de `.balcao/estado.json`. Adicionar testes `node:test` em `scripts/ambiente/lib/*.test.mjs` para o cálculo de slug e a escolha de portas (porta ocupada é pulada; portas de outra worktree são evitadas). Verificar: `npm run test:harness` passa.
+- [ ] 3.2 Implementar `scripts/ambiente/up.mjs` seguindo **exatamente** a sequência D7 (pré-requisitos → estado/portas → `npm ci` condicional na raiz, `api/`, `web/` → `git config core.hooksPath .githooks` → Postgres com `--wait` → gerar `api/.env` e `web/.env.local` → `prisma generate`, `migrate deploy`, `seed` → subir/reaproveitar API, worker, front em grupos de processo (D6) → health-checks → resumo no formato D7). Verificar: num **clone novo em pasta nova** (`git clone <repo> /tmp/balcao-a && cd /tmp/balcao-a && npm run up`), sai 0, imprime API, Front, Banco, Anexos; `curl <API>/api/health` dá 200; `curl <Front>` dá 200.
+- [ ] 3.3 Implementar `scripts/ambiente/down.mjs` (D7): mata os grupos de processo da cópia (SIGTERM → espera → SIGKILL), `docker compose -p <proj> down`, atualiza o estado; sem estado sai 0 com "Nada a derrubar". Verificar: após `npm run down`, `lsof -i :<api>`/`:<web>`/`:<db>` vazios, `docker ps` sem o projeto, `ps -g <pgid>` vazio; rodar `npm run down` de novo sai 0.
+- [ ] 3.4 Idempotência: com a cópia no ar, rodar `npm run up` **de novo** sem derrubar. Verificar: sai 0, mesmos endereços/banco/anexos, as três contas entram, contagens de usuários e chamados de exemplo inalteradas, nenhum processo duplicado (mesmos PIDs no estado).
+- [ ] 3.5 Duas cópias: na cópia A no ar, `git worktree add ../copia-b && cd ../copia-b && npm run up`. Verificar: portas, banco (porta/projeto) e pasta de anexos diferentes; login pelo front nas duas; criar chamado "Fatura em dobro, urgente" / "Paguei duas vezes a mesma fatura." na A → em ≤ 15 s vira "Financeiro / prioridade Urgente"; anexar `.txt` → arquivo aparece só em `<A>/.balcao/uploads`; lista do cliente na B não mostra o chamado; chamado criado na B é triado.
+- [ ] 3.6 Derrubar a B com a A no ar. Verificar: `curl <API A>/api/health` continua 200; `npm run up` na B sobe de novo sem erro; derrubar as duas.
+- [ ] 3.7 Rodar a suíte caixa-preta **do repositório base** contra as duas cópias simultâneas (`API_URL=<API A> npm test` e `API_URL=<API B> npm test` em `blackbox/`). Verificar: tudo verde nas duas, sem chave de IA. Commitar `harness: npm run up/down por cópia`.
+
+## 4. Gates — ferramentas e orquestrador (Req. 2, regras primeiro)
+
+- [ ] 4.1 Adicionar ao `package.json` da raiz as devDependencies de gate (D1: `eslint`, `@eslint/js`, `typescript-eslint`, `globals`, `dependency-cruiser`, `knip`, `typescript` 5.9) gerando `package-lock.json` da raiz; garantir que `npm run up` faz `npm ci` na raiz (D7 passo 3). Verificar: clone limpo + `npm run up` instala as ferramentas; `npx eslint --version`, `npx depcruise --version`, `npx knip --version` respondem.
+- [ ] 4.2 Implementar `scripts/gates/run.mjs`, `lib/paths.mjs`, `lib/exec.mjs` com o contrato D11 (roda todos os checks, nunca para na primeira falha, `--only`, três blocos de saída, lista final `<ID> <arquivo>[ <extra>]` deduplicada e ordenada, exit 0/1/2). Testes `node:test` para formatação/ordenação/deduplicação da lista final e para o `--only`. Verificar: `npm run test:harness` passa.
+- [ ] 4.3 Implementar G1 (`checks/g01-tipos.mjs`) conforme D11 + teste do parser da saída do `tsc` (com arquivo, sem arquivo). Verificar: plantar `api/src/services/x.ts` com `export const n: number = 'a'` → linha `G1 api/src/services/x.ts`; idem em `web/src/x.ts`; remover.
+- [ ] 4.4 Criar `eslint.config.mjs` (D11 G2, todas as regras e opções listadas, **sem** ignorar `api/src`/`web/src`) e implementar `checks/g02-lint.mjs`. Verificar: variável sem uso, `catch (err)` sem uso, import sem uso em `.tsx`, `any` em parâmetro/genérico/cast e `// eslint-disable-next-line` → todos geram `G2 <arquivo>`.
+- [ ] 4.5 Implementar G3 (`checks/g03-testes.mjs`) com o reporter JSON do Vitest. Verificar: `api/src/services/conferencia.test.ts` com `expect(1+1).toBe(3)` → `G3 api/src/services/conferencia.test.ts`; arquivo de teste que lança no topo → `G3` com o arquivo.
+- [ ] 4.6 Criar `.dependency-cruiser.cjs` (D11: `tsPreCompilationDeps: true`, regras G4, G6, G7, G8, G9, G11 com os padrões de caminho exatos) e `checks/dependencias.mjs`. Verificar com arquivos plantados: `import type { PrismaClient } from '@prisma/client'` em `api/src/http/` (G4 e G11), `export * from '../repositories/x'` em http (G4), `import type { Request } from 'express'` em services (G6), `import type { Multer } from 'multer'` (G6), import de `../http/x` em services (G6), `openai` em services (G7), `import type` de `../../api/src/domain/x` em `web/src` (G8), ciclo de 2 e de 3 arquivos em `api/src` e em `web/src` (G9), `@prisma/client` em `api/src/jobs/` (G11).
+- [ ] 4.7 Implementar `checks/fonte.mjs` (D11: G5 e G12 via AST do TypeScript; e o complemento de imports D11-AST **se** algum caso do 4.6 ou das variações não for pego). Verificar: `process.env.X`, `process['env']`, `const { env } = process`, `const p = process`, `import { env } from 'node:process'` em `api/src/services/` → G5; `import.meta.env.X`, `import.meta['env']`, `const { env } = import.meta` em `web/src/` → G5; os mesmos em `api/src/config/` e `web/src/config/` → nada; `'http://localhost:4000'`, `` `http://localhost:${p}` ``, `'/tmp/x'`, `'http://api.local:8080'`, `app.listen(4000)` fora de config → G12.
+- [ ] 4.8 Criar `api/knip.json` e `web/knip.json` (D11 G10, sem nenhuma opção de ignore) e `checks/g10-codigo-morto.mjs`. Verificar: arquivo sem uso → `G10 <arquivo>`; export de função e `export type` sem uso → `G10 <arquivo> <símbolo>`; `npm pkg set dependencies.left-pad=1.3.0` em `api/` → `G10 api/package.json left-pad` (desfazer com `git checkout api/package.json`).
+- [ ] 4.9 Implementar `checks/g13-agents.mjs` (D11 G13) com testes `node:test` do extrator de caminhos/comandos entre crases (placeholders `<...>`, globs e URLs são ignorados). Neste momento o G13 vai acusar o `CLAUDE.md` atual/ausência do `AGENTS.md` — é esperado; a correção vem no grupo 9.
+- [ ] 4.10 Rodar `npm run gates` no código legado **sem corrigir nada** e salvar a saída em `docs/gates-linha-de-base.txt` (ou no corpo do commit). Verificar: a lista acende pelo menos G2, G4, G5, G6, G7, G8, G9, G10, G11, G12 e G13 nos arquivos mapeados na tabela "Context" do `design.md`; G1 e G3 provavelmente passam. Commitar `harness: gates G1–G13`.
+
+## 5. Gates — corrigir o front (guiado pela saída)
+
+- [ ] 5.1 Criar `web/src/config/env.ts` (D10) e trocar as três leituras de `import.meta.env`/URL fixa (`api/client.ts`, `api/tickets.ts`, `pages/TicketDetailPage.tsx`) pela config/cliente. Verificar: `npm run gates -- --only G5,G12` sem linhas de `web/`.
+- [ ] 5.2 Tipos do front locais (`web/src/api/types.ts` ou em `tickets.ts`), removendo todo import de `api/` (D10). Verificar: `--only G8` sem violações; `--only G1` sem violações em `web/`.
+- [ ] 5.3 Remover `any` explícitos (`catch (err: any)` → `catch (err)` com `err instanceof Error ? err.message : String(err)`), imports de tipo com `import type`, `formatCurrency` e exports sem uso; `npm uninstall axios` em `web/`. Verificar: `--only G1,G2,G10` sem linhas de `web/`; subir com `npm run up` e conferir manualmente login, lista, novo chamado, detalhe com triagem, resposta, upload e download de anexo, estatísticas do admin — tudo igual ao comportamento da linha de base.
+
+## 6. Gates — corrigir a API (guiado pela saída; G4 e G6 mexem em boa parte)
+
+- [ ] 6.1 `api/src/domain/errors.ts` com `AppError` e tipos de domínio necessários (D9 itens 1–2); trocar `HttpError` por `AppError` em serviços, rotas e testes; `errorHandler` sem `any` (D9 item 7). Verificar: `--only G6` sem `../http/errors` em services; `npm --prefix api test` passa.
+- [ ] 6.2 `api/src/config/env.ts` completo (D9 item 3) + `config/env.test.ts`; `repositories/prisma.ts` lança se `DATABASE_URL` vazio. Trocar **todos** os `process.env` de `api/src` pelo `config` (main, middleware de auth, attachment-service, ai-client, worker). Verificar: `--only G5` sem violações na API; `npm --prefix api test` passa **sem** `api/.env` presente (renomeie temporariamente para provar).
+- [ ] 6.3 `integrations/ai-client.ts` com `createAiClient({ mode, apiKey })` (D9 item 6); remover `openai` e a lógica de IA de `http/routes/tickets.ts`, criando o serviço de sugestão com a **ordem exata** 403 cliente → 404 chamado → nome do cliente com fallback `cliente` → `suggestReply`. Verificar: `--only G7` limpo; teste unitário do serviço de sugestão cobrindo 403 antes de 404 e o texto fake exato; blackbox `suggest.test.ts` passa.
+- [ ] 6.4 Repositórios tipados e novos métodos (D9 item 4: `findPendingTriage`, `countBy`, `health-repository.pingDatabase`, `findByIdWithDetails` tipado, `list` sem `any`); serviços novos `token-service`, `stats-service`, `triage-service`, health, `getMe` no auth (D9 item 5) com testes unitários (stats: chaves e ordem exatas e `null`→`untriaged`; triagem: `done` e `failed` com `[falha-ia]`; token: sign/verify e token inválido). Verificar: `npm --prefix api test` passa.
+- [ ] 6.5 `attachment-service` sem Express (D9 item 5: `upload(user, ticketId, file)`, `uploadDir` injetado, mesma ordem 404 → 422 → 413 → 415) e teste atualizado. Verificar: `--only G6` limpo; blackbox `attachments.test.ts` passa.
+- [ ] 6.6 Rotas como fábricas, `createApp(deps)` com `corsOrigin`, middleware `createAuth(tokens)` com `res.locals.user` tipado, composição em `main.ts` e `jobs/triage-worker.ts` (D9 itens 7–9). Nenhuma rota importa `repositories/` ou `@prisma/client`. Verificar: `--only G4` limpo; blackbox completo passa contra `npm run up`.
+- [ ] 6.7 Quebrar o ciclo com `services/ticket-ref.ts` (D9 item 5). Verificar: `--only G9` limpo; teste de `formatTicketRef` passa importando do novo módulo.
+- [ ] 6.8 Seed e worker usam `src/repositories/prisma` / repositórios (G11). Verificar: `--only G11` limpo; `npm run up` duas vezes seguidas continua sem duplicar a seed.
+- [ ] 6.9 Remover `any` restantes (inclusive testes e `test/integration/`), `catch (err)` sem uso, imports de tipo com `import type`, logs com endereço fixo (`main.ts`, G12), código morto (`utils/legacy-sla.ts`, `calculateSlaDeadline`, `SLA_HOURS`, exports sem uso como `PAGE_SIZE`, `toTicketJson`, classes de repositório não importadas) e `npm uninstall lodash` em `api/`. Verificar: `npm run gates` **completo** sai 0 com `Nenhuma violação.`
+- [ ] 6.10 Prova de comportamento: `npm run down && npm run up` numa cópia e rodar a suíte `blackbox/` do repositório base contra ela. Verificar: todos os testes passam (mesma contagem do 0.2). Commitar.
+
+## 7. Gates — hook de pre-commit (Req. 2)
+
+- [ ] 7.1 Criar `.githooks/pre-commit` exatamente como D12 (comentários dizendo que roda G1 tipos e G2 lint; `exec node scripts/gates/run.mjs --only G1,G2,G4,G5,G6,G7,G8,G9,G11,G12`), LF, com bit executável no índice (`git update-index --chmod=+x .githooks/pre-commit`). Verificar: `git ls-files -s .githooks/pre-commit` mostra modo `100755`.
+- [ ] 7.2 Testar o hook num **clone novo** depois de `npm run up`: `printf "export const total: number = 'muitos'\n" > api/src/services/teste-hook.ts && git add api/src/services/teste-hook.ts && git commit -m "teste do hook"` → bloqueado; `git reset -q && rm api/src/services/teste-hook.ts`; repetir com `printf "export function f(): number {\n  const sobra = 1\n  return 2\n}\n"` → bloqueado; desfazer. Verificar também que um commit limpo passa. Commitar `harness: hook de pre-commit`.
+
+## 8. Gates — robustez, regras próprias e exemplos (Req. 2)
+
+- [ ] 8.1 Rodar `bash kit-gates/verificar.sh . "npm run gates"` com o git status limpo. Verificar: linha de base passa e **todas** as violações saem `barrada`; repositório volta limpo. Qualquer resultado diferente é corrigido na configuração da ferramenta (e vira incidente se foi erro do agente).
+- [ ] 8.2 Criar `scripts/gates/exemplos/aplicar.sh` (D13: suporta `.modelo` e `patch.diff`, exige git limpo, trap para desfazer, resultado por exemplo, exit 0 só se todos barrados e repo limpo) e os exemplos das regras próprias: `G11-worker-com-prisma`, `G12-url-fixa-no-front`, `G12-pasta-tmp-na-api`, `G13-agents-cita-caminho-inexistente`. Verificar: `npm run gates:exemplos` → todos `barrada`; `git status` limpo ao final.
+- [ ] 8.3 Criar `scripts/gates/variacoes/` com as variações listadas em D13 (pelo menos duas formas diferentes por invariante G1–G10, com nomes diferentes dos do kit, sempre em arquivos novos dentro das pastas fixas; para G10 também uma `devDependency` sem uso no `web/`). Verificar: `npm run gates:exemplos -- --variacoes` → todas `barrada`. Corrigir gates que deixarem passar algo e registrar como incidente quando for o caso.
+- [ ] 8.4 Conferir ausência de supressões e exclusões: `git grep -n -E "eslint-disable|@ts-ignore|@ts-expect-error|@ts-nocheck" -- api/src web/src` vazio; revisar `eslint.config.mjs`, `.dependency-cruiser.cjs`, `api/knip.json`, `web/knip.json`, `api/tsconfig.json`, `web/tsconfig.json`, `api/vitest.config.mts` e confirmar que nenhum arquivo de `api/src`/`web/src` está excluído (exceções só as que definem a regra: `config/` em G5 e G12). Verificar: anotar o resultado em `docs/gates.md`. Commitar.
+
+## 9. Documentação que não mente (Req. 3)
+
+- [ ] 9.1 Escrever `docs/arquitetura.md`, `docs/ambiente.md` e `docs/gates.md` conforme D14, citando só comandos e caminhos que existem (rodar cada comando citado). Verificar: cada comando roda; cada caminho existe.
+- [ ] 9.2 Escrever `AGENTS.md` (≤ 60 linhas) conforme D14: subir/derrubar/gates/exemplos, o que a subida informa, contas da seed, regras de camada, fluxo do agente, "não faça", links para `docs/`. Verificar: `wc -l AGENTS.md` ≤ 60; `npm run gates -- --only G13` limpo.
+- [ ] 9.3 Substituir o `CLAUDE.md` por um ponteiro (`@AGENTS.md` + uma frase). Verificar: `npm run gates -- --only G13` limpo; abrir uma **sessão nova** do agente e confirmar que ele lê o AGENTS.md (a sessão aberta continua com a versão antiga — dica do ENUNCIADO).
+- [ ] 9.4 Reescrever o `README.md` para humanos com as seções exigidas: **Como rodar** (pré-requisitos Linux/macOS/WSL + Docker + Git + Node LTS; `npm run up`, `npm run down`, `npm run gates`; exemplo da saída da subida), **Contas da seed**, **Gates** (tabela G1–G13 com ferramenta e configuração; motivação das regras próprias; como aplicar os exemplos: `npm run gates:exemplos`; como rodar o kit), **Decisões** (isolamento das cópias: projeto Compose/Postgres por cópia, portas, `.balcao/uploads`, CORS/`VITE_API_URL` por cópia; como as violações existentes foram corrigidas; o que mudou na documentação para agentes) e link para `docs/incidentes.md`. Verificar: todas as seções presentes; comandos do README rodam. Commitar `docs: AGENTS.md, CLAUDE.md, README e docs/`.
+
+## 10. Registro de incidentes (Req. 4)
+
+- [ ] 10.1 Consolidar `docs/incidentes.md` no formato D15 com **pelo menos três** erros reais dos agentes usados (Codex e, depois do code review, Claude Code), cada um com a mudança no harness e o hash do commit dessa mudança. Verificar: para cada hash, `git show --stat <hash>` mostra commit existente que altera `scripts/`, `.githooks/`, configuração de gate, `AGENTS.md`, `CLAUDE.md` ou `docs/`.
+- [ ] 10.2 Revisar o `AGENTS.md` com o aprendizado dos incidentes (cortar o que não ajudou, adicionar a regra que teria evitado o erro), mantendo ≤ 60 linhas. Verificar: `npm run gates` completo sai 0. Commitar.
+
+## 11. Verificação final (fluxo do avaliador, ponta a ponta)
+
+- [ ] 11.1 Num diretório vazio: `git clone <fork> copia-a && cd copia-a && npm run up` → anota endereços; `npm run up` de novo → sem erro; login do cliente pelo front. Verificar: passo 1 do fluxo do avaliador.
+- [ ] 11.2 `git worktree add ../copia-b && cd ../copia-b && npm run up` → portas/banco/anexos diferentes; executar o passo 3 do fluxo (chamado "Fatura em dobro, urgente", anexo `.txt` só na pasta da A, isolamento da lista, triagem na B). Verificar: passos 2 e 3.
+- [ ] 11.3 `git clone <repositório base> base-oficial && cd base-oficial/blackbox && npm ci && API_URL=<A> npm test && API_URL=<B> npm test`. Verificar: passo 4 verde nas duas.
+- [ ] 11.4 Na copia-a: `npm run gates` (sai 0), `bash kit-gates/verificar.sh . "npm run gates"` (tudo `barrada`), `npm run gates:exemplos` e `npm run gates:exemplos -- --variacoes` (tudo `barrada`), teste do hook (passo 7), busca de supressões (passo 8). Verificar: passos 5–8.
+- [ ] 11.5 `npm run down` na copia-b → `curl <A>/api/health` 200; `npm run up` na B de novo → ok; derrubar as duas. `wc -l AGENTS.md` ≤ 60; `CLAUDE.md` aponta para `AGENTS.md`; hashes dos incidentes válidos; `ls -d api/src/config api/src/domain api/src/http api/src/services api/src/repositories api/src/integrations api/src/main.ts api/src/jobs/triage-worker.ts web/src web/src/main.tsx`. Verificar: passos 9–11.
+- [ ] 11.6 Validar os artefatos OpenSpec: `openspec validate harness-balcao --strict`. Verificar: sem erros.
+
+## Workflow follow-up
+
+- Code review da implementação pelo Claude Code (`openspec-verify-change` + revisão de diff), com os achados que forem erros reais de agente virando novas entradas em `docs/incidentes.md`.
+- Push para a branch `main` do fork público.
+- Arquivar a change (`openspec archive harness-balcao`) depois da revisão aprovada.
