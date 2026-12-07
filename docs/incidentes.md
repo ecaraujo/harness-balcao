@@ -21,6 +21,13 @@
 - **Mudança no harness:** AGENTS.md recomenda enviar sinais pelo `wsl ... -- kill` direto, sem quoting intermediário.
 - **Commit:** `d9d7a53` (`git show --stat d9d7a53`).
 
+## Incidente 24 — kit oficial sem preparar o ambiente
+
+- **O que aconteceu:** a linha de base do kit falhou em G1 e G13 num clone recém-instalado.
+- **Causa:** executei o kit antes de `npm run up`, que gera `api/.env` e o Prisma Client exigidos pelo harness.
+- **Mudança no harness:** AGENTS.md instrui subir, confirmar gates verdes e só então validar status limpo e rodar o kit.
+- **Commit:** `465a16f` (`git show --stat 465a16f`).
+
 Rascunho de incidentes observados no baseline. Os hashes serão preenchidos em
 um commit posterior ao commit de cada correção de harness, conforme D15.
 
