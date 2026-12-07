@@ -121,3 +121,31 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - **Causa:** o helper de navegador fixava o indicador de login do perfil cliente.
 - **Mudança no harness:** `browser-flow-check.mjs` recebe o texto de sucesso esperado por perfil e verifica também o login admin e as estatísticas.
 - **Commit:** `d0d7900` (`git show --stat d0d7900`).
+
+## Incidente 17 — presumi que `down` apaga os arquivos de ambiente
+
+- **O que aconteceu:** o comando `npm run down && test ! -e api/.env && npm --prefix api test` parou no `test`, porque `down` derruba os serviços, mas mantém o `.env` gerado.
+- **Causa:** assumi que a derrubada também removeria arquivos locais sem conferir `scripts/ambiente/down.mjs`.
+- **Mudança no harness:** `docs/ambiente.md` documentará que `down` encerra processos e containers sem apagar os arquivos da cópia; o passo de teste renomeará `.env` temporariamente (grupo 9).
+- **Commit:** pendente do commit de documentação.
+
+## Incidente 18 — clone local atravessou sistemas de arquivos
+
+- **O que aconteceu:** `git clone --local` do checkout em `/mnt/c` para `/tmp` falhou com `Invalid cross-device link`.
+- **Causa:** a opção `--local` tentou criar hard links entre o NTFS montado no WSL e o filesystem Linux.
+- **Mudança no harness:** `docs/ambiente.md` registrará que cópias entre esses filesystems devem usar clone normal (sem `--local`); a validação será refeita dessa forma.
+- **Commit:** pendente do commit de documentação.
+
+## Incidente 19 — quoting aninhado ao executar printf do hook
+
+- **O que aconteceu:** a tentativa de passar o `printf` literal por PowerShell e `wsl bash -lc` falhou no parser de aspas antes de criar o fixture.
+- **Causa:** embuti aspas simples e duplas do comando do ENUNCIADO em mais uma camada de shell.
+- **Mudança no harness:** `AGENTS.md` explicará que os comandos `printf` literais do hook devem ser digitados no shell WSL do clone, sem quoting intermediário do PowerShell (grupo 9).
+- **Commit:** pendente do commit de documentação.
+
+## Incidente 20 — clone de teste sem identidade local do Git
+
+- **O que aconteceu:** os dois commits negativos e o commit limpo falharam antes de executar o hook, pois o clone não tinha `user.name` configurado.
+- **Causa:** presumi que o clone descartável herdaria a identidade Git do ambiente.
+- **Mudança no harness:** `docs/gates.md` mostrará como configurar `user.name` e `user.email` localmente no clone descartável antes dos testes do hook; a validação será repetida após isso (grupo 9).
+- **Commit:** pendente do commit de documentação.
