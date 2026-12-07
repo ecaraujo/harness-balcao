@@ -64,14 +64,14 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - **O que aconteceu:** a tentativa de compor login, abertura, triagem e upload num `node -e` aninhado no PowerShell falhou no parser antes de chegar ao WSL.
 - **Causa:** quoting incompatível entre PowerShell, `wsl bash -c` e o código JavaScript inline.
 - **Mudança no harness:** a validação do fluxo foi extraída para `scripts/ambiente/verificar-duas-copias.mjs`, executável pelo Node sem quoting aninhado.
-- **Commit:** pendente; será preenchido após o commit que contém o script.
+- **Commit:** `1af18ed` (`git show --stat 1af18ed`).
 
 ## Incidente 9 — corrida ao abrir aba de navegador
 
 - **O que aconteceu:** o primeiro teste pelo navegador headless falhou porque o endpoint de depuração do Chrome ainda não listava a aba recém-criada.
 - **Causa:** o verificador consultou `/json/list` imediatamente após `Target.createTarget` sem aguardar a publicação do alvo.
 - **Mudança no harness:** `scripts/ambiente/browser-flow-check.mjs` aguarda a aba por até dois segundos e emite erro claro se ela não aparecer.
-- **Commit:** pendente; será preenchido após o commit que contém a correção.
+- **Commit:** `1af18ed` (`git show --stat 1af18ed`).
 
 ## Incidente 10 — caminho Linux consultado no PowerShell
 
