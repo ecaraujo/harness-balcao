@@ -1,11 +1,12 @@
 # Balcão — entrada do agente
+Central de chamados: clientes abrem chamados, a triagem roda em worker separado, agentes respondem e admins acompanham estatísticas.
 
-## Ambiente e gates
-- Execute `npm run up` para migrar, semear e iniciar API, worker e front. Anote os quatro endereços/pastas impressos.
-- Execute `npm run down` para derrubar somente esta cópia. Ele mantém os arquivos `.env` gerados.
-- Execute `npm run gates` antes de concluir. Os exemplos próprios rodam com `npm run gates:exemplos`.
+## Ambiente e fluxo
+- `npm run up` migra, semeia e sobe API, worker e front; anote API, front, banco, anexos e logs informados.
+- `npm run down` para somente esta cópia. Estado, logs e anexos ficam em `.balcao/`.
+- Fluxo: subir → mudar → `npm run gates` → commit. O hook ativo pelo `up` bloqueia tipo e lint.
+- `npm run gates:exemplos` aplica e desfaz os exemplos próprios; comece sempre de `git status` limpo.
 - Antes do kit oficial, execute `npm run up`, confirme `npm run gates` verde e só então confira `git status` limpo.
-- Em teste sem ambiente, renomeie `api/.env` temporariamente e restaure-o ao terminar.
 
 ## Contas da seed
 - Admin: admin@balcao.dev / Admin@123.
@@ -13,21 +14,26 @@
 - Cliente: cliente@balcao.dev / Cliente@123.
 
 ## Regras de camada
-- `api/src/http/` recebe HTTP e chama serviços; não acessa Prisma nem repositórios.
-- `api/src/services/` contém regras de negócio e não importa Express, Multer ou HTTP.
-- `api/src/repositories/` é a única camada que importa Prisma Client.
-- `api/src/integrations/` concentra integrações externas; variáveis de ambiente ficam em `api/src/config/`.
-- `web/src/` não importa `api/`; endereços são lidos em `web/src/config/`.
+- `api/src/http/` recebe HTTP e chama serviços; nunca importa Prisma nem `api/src/repositories/` (G4).
+- `api/src/config/` lê ambiente; `web/src/config/` lê `import.meta.env` (G5).
+- `api/src/services/` contém negócio, sem Express, Multer ou `api/src/http/` (G6).
+- `api/src/integrations/` contém OpenAI; `api/src/repositories/` contém Prisma (G7, G11).
+- `web/src/` não importa `api/`; mantenha imports sem ciclos em API e web (G8, G9).
+- Não fixe host, porta ou pasta local na API/front; use configuração por cópia (G12).
+- Coloque tipos e erros compartilhados em `api/src/domain/`; detalhe em `docs/arquitetura.md`.
 
-## Cuidados para validações
+## Não faça
+- Não altere contrato/comportamento da API nem da interface.
+- Não edite `api/.env` ou `web/.env.local` à mão; `npm run up` os gera e instala com `npm ci`. Não use `npm install`.
+- Não use supressões de lint/tipo, nem exclusões que escondam `api/src/` ou `web/src/`.
+- Não mate processos por porta; use `npm run down` dentro da cópia certa.
+
+## Verificação e detalhes
 - No WSL, prefira `git grep` ou `grep`; `rg` pode não estar instalado.
-- Antes de abrir um arquivo interno do kit, confirme o caminho com `find kit-gates/violacoes -name manifesto`.
-- Se o kit der erro de CRLF após alternar Windows/WSL, restaure `kit-gates/verificar.sh` com `git checkout -- kit-gates/verificar.sh`.
-- Para sinais de processo no WSL, use uma chamada `wsl ... -- kill -TERM <pid>` direta; evite laços e redirecionamentos em quoting aninhado.
-- Para ler arquivos no WSL, prefira chamadas diretas como `cat <arquivo>`; evite loops e `printf` de cabeçalhos no PowerShell.
-- Use patch de arquivo para Markdown com crases; não embuta esse texto em comando shell.
-- Rode o verificador CDP `node scripts/ambiente/browser-flow-check.mjs` no Windows host onde o Chrome foi iniciado.
-- Ao copiar `/mnt/c` para `/tmp`, use clone normal, sem `--local` (hard links cruzam filesystems).
-- Antes de testar commits num clone, configure a identidade Git local se estiver ausente.
-- Digite os `printf` literais dos testes do hook no shell WSL do clone; evite quoting intermediário no PowerShell.
-- Leia `docs/incidentes.md` para os erros anteriores e as mudanças que evitam repeti-los.
+- `find kit-gates/violacoes -name manifesto` lista os exemplos do kit antes de abrir um arquivo interno.
+- Se o kit falhar com CRLF após alternar shells, restaure `kit-gates/verificar.sh` com `git checkout -- kit-gates/verificar.sh`.
+- Para inspecionar as regras, leia `cat docs/gates.md`; use patch de arquivo para Markdown com crases.
+- Em clone descartável, configure identidade Git local antes dos commits de teste; digite os `printf` literais do hook no shell WSL.
+- Rode `node scripts/ambiente/browser-flow-check.mjs` no Windows host onde o Chrome foi iniciado.
+- Ao mover cópias entre filesystems, clone normalmente, sem `--local`.
+- Detalhes: [arquitetura](docs/arquitetura.md), [ambiente](docs/ambiente.md), [gates](docs/gates.md), [incidentes](docs/incidentes.md) e [especificação](ENUNCIADO.md).
