@@ -79,3 +79,9 @@ Cada entrada registra um erro observado e a mudança posterior no harness que re
 - O que aconteceu: `sed` recebeu uma expressão incompleta porque `$p` foi expandido pelo Bash interno; a tentativa de leitura não alterou arquivos.
 - Mudança no harness: `AGENTS.md` lembra de verificar `$` e crases ao compor comandos para shells aninhados.
 - Commit: `7222608` (`git show --stat 7222608`)
+
+## 14. O teste do hook não chegou a executar por quoting aninhado
+- Agente: Codex
+- O que aconteceu: o Bash rejeitou a linha de teste antes de executar porque as aspas simples do código foram escapadas na camada errada.
+- Mudança no harness: `AGENTS.md` orienta executar os `printf` literais do hook diretamente no shell do clone.
+- Commit: `524e456` (`git show --stat 524e456`)
