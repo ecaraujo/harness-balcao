@@ -4,6 +4,7 @@
 - Execute `npm run up` para migrar, semear e iniciar API, worker e front. Anote os quatro endereços/pastas impressos.
 - Execute `npm run down` para derrubar somente esta cópia. Ele mantém os arquivos `.env` gerados.
 - Execute `npm run gates` antes de concluir. Os exemplos próprios rodam com `npm run gates:exemplos`.
+- Antes do kit oficial, execute `npm run up`, confirme `npm run gates` verde e só então confira `git status` limpo.
 - Em teste sem ambiente, renomeie `api/.env` temporariamente e restaure-o ao terminar.
 
 ## Contas da seed
