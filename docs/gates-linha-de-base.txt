@@ -1,0 +1,208 @@
+
+> balcao-harness@1.0.0 gates
+> node scripts/gates/run.mjs
+
+[ok] G1 tipos
+[falhou] G2 lint (23)
+[ok] G3 testes unitários
+[falhou] G4 http sem banco (20)
+[falhou] G5 ambiente por config (13)
+[falhou] G6 serviços sem HTTP (9)
+[falhou] G7 openai em integrations (1)
+[falhou] G8 front sem API (4)
+[falhou] G9 sem ciclos (4)
+[falhou] G10 código morto (16)
+[falhou] G11 Prisma só em repositories (1)
+[falhou] G12 sem endereços fixos (5)
+[falhou] G13 instruções verificáveis (2)
+Detalhes e orientação:
+  api/src/http/errors.ts: 1:1 All imports in the declaration are only used as types. Use `import type`.; 13:40 Unexpected any. Specify a different type.; 13:91 Unexpected any. Specify a different type.; 23:35 Unexpected any. Specify a different type.
+  api/src/http/middlewares/auth.ts: 1:1 All imports in the declaration are only used as types. Use `import type`.; 16:20 Unexpected any. Specify a different type.; 17:14 Unexpected any. Specify a different type.; 19:12 'err' is defined but never used.; 26:26 Unexpected any. Specify a different type.
+  api/src/http/routes/stats.ts: 15:21 Unexpected any. Specify a different type.; 20:23 Unexpected any. Specify a different type.; 25:23 Unexpected any. Specify a different type.
+  api/src/http/routes/tickets.ts: 18:33 Unexpected any. Specify a different type.; 34:25 Unexpected any. Specify a different type.
+  api/src/integrations/ai-client.ts: 2:48 Imports "TicketCategory" and "TicketPriority" are only used as type.
+  api/src/jobs/triage-worker.ts: 25:19 Unexpected any. Specify a different type.
+  api/src/repositories/attachment-repository.ts: 1:1 All imports in the declaration are only used as types. Use `import type`.
+  api/src/repositories/reply-repository.ts: 4:79 Unexpected any. Specify a different type.
+  api/src/repositories/ticket-repository.ts: 2:1 All imports in the declaration are only used as types. Use `import type`.; 14:44 Unexpected any. Specify a different type.; 42:18 Unexpected any. Specify a different type.
+  api/src/repositories/user-repository.ts: 1:1 All imports in the declaration are only used as types. Use `import type`.
+  api/src/services/attachment-service.test.ts: 3:1 All imports in the declaration are only used as types. Use `import type`.; 5:36 Unexpected any. Specify a different type.; 7:27 Unexpected any. Specify a different type.; 18:24 Unexpected any. Specify a different type.; 28:16 Unexpected any. Specify a different type.; 33:16 Unexpected any. Specify a different type.; 41:16 Unexpected any. Specify a different type.; 49:16 Unexpected any. Specify a different type.
+  api/src/services/attachment-service.ts: 6:1 All imports in the declaration are only used as types. Use `import type`.; 7:1 All imports in the declaration are only used as types. Use `import type`.; 8:1 All imports in the declaration are only used as types. Use `import type`.; 22:39 Unexpected any. Specify a different type.; 57:14 'err' is defined but never used.
+  api/src/services/auth-service.test.ts: 3:1 All imports in the declaration are only used as types. Use `import type`.; 6:10 Unexpected any. Specify a different type.; 16:40 Unexpected any. Specify a different type.
+  api/src/services/auth-service.ts: 3:1 All imports in the declaration are only used as types. Use `import type`.; 19:37 Unexpected any. Specify a different type.
+  api/src/services/ticket-service.test.ts: 4:1 All imports in the declaration are only used as types. Use `import type`.; 5:1 All imports in the declaration are only used as types. Use `import type`.; 6:1 All imports in the declaration are only used as types. Use `import type`.; 57:10 Unexpected any. Specify a different type.; 73:14 Unexpected any. Specify a different type.
+  api/src/services/ticket-service.ts: 3:1 Imports "CurrentUser", "Ticket" and "TicketStatus" are only used as type.; 4:1 All imports in the declaration are only used as types. Use `import type`.; 5:1 All imports in the declaration are only used as types. Use `import type`.
+  api/vitest.integration.config.mts: 5:9 Empty block statement.
+  web/src/pages/LoginPage.tsx: 1:10 Imports "FormEvent" are only used as type.; 17:19 Unexpected any. Specify a different type.
+  web/src/pages/NewTicketPage.tsx: 1:10 Imports "FormEvent" are only used as type.; 19:19 Unexpected any. Specify a different type.
+  web/src/pages/RegisterPage.tsx: 1:10 Imports "FormEvent" are only used as type.; 19:19 Unexpected any. Specify a different type.
+  web/src/pages/StatsPage.tsx: 3:20 Imports "Stats" are only used as type.
+  web/src/pages/TicketDetailPage.tsx: 1:10 Imports "FormEvent" are only used as type.; 5:1 Imports "Attachment" and "TicketDetail" are only used as type.; 55:19 Unexpected any. Specify a different type.; 73:19 Unexpected any. Specify a different type.
+  web/src/pages/TicketsPage.tsx: 4:23 Imports "TicketPage" are only used as type.
+  api/src/http/routes/attachments.ts -> api/src/repositories/attachment-repository.ts (dependência proibida)
+  api/src/http/routes/attachments.ts -> api/src/repositories/reply-repository.ts (dependência proibida)
+  api/src/http/routes/attachments.ts -> api/src/repositories/ticket-repository.ts (dependência proibida)
+  api/src/http/routes/auth.ts -> api/src/repositories/user-repository.ts (dependência proibida)
+  api/src/http/routes/health.ts -> api/src/repositories/prisma.ts (dependência proibida)
+  api/src/http/routes/stats.ts -> api/src/repositories/prisma.ts (dependência proibida)
+  api/src/http/routes/tickets.ts -> api/src/repositories/attachment-repository.ts (dependência proibida)
+  api/src/http/routes/tickets.ts -> api/src/repositories/reply-repository.ts (dependência proibida)
+  api/src/http/routes/tickets.ts -> api/src/repositories/ticket-repository.ts (dependência proibida)
+  api/src/http/routes/tickets.ts -> api/src/repositories/user-repository.ts (dependência proibida)
+  api/src/services/attachment-service.test.ts -> api/src/http/errors.ts (dependência proibida)
+  api/src/services/attachment-service.ts -> api/src/http/errors.ts (dependência proibida)
+  api/src/services/ticket-service.test.ts -> api/src/http/errors.ts (dependência proibida)
+  api/src/services/ticket-service.ts -> api/src/http/errors.ts (dependência proibida)
+  web/src/api/tickets.ts -> api/src/domain/ticket.ts (dependência proibida)
+  web/src/pages/TicketDetailPage.tsx -> api/src/domain/ticket.ts (dependência proibida)
+  api/src/services/notification-service.ts -> api/src/services/ticket-service.ts (dependência proibida)
+  api/src/http/middlewares/auth.ts: process.env fora da pasta config
+  api/src/http/routes/tickets.ts: process.env fora da pasta config
+  api/src/integrations/ai-client.ts: process.env fora da pasta config
+  api/src/jobs/triage-worker.ts: process.env fora da pasta config
+  api/src/main.ts: process.env fora da pasta config
+  api/src/services/attachment-service.ts: process.env fora da pasta config
+  web/src/api/client.ts: import.meta fora de web/src/config/
+  web/src/api/tickets.ts: import.meta fora de web/src/config/
+  web/src/pages/TicketDetailPage.tsx: import.meta fora de web/src/config/
+  G5 api/src/http/middlewares/auth.ts:4 process.env fora da pasta config
+  G5 api/src/http/routes/tickets.ts:118 process.env fora da pasta config
+  G5 api/src/http/routes/tickets.ts:119 process.env fora da pasta config
+  G5 api/src/integrations/ai-client.ts:51 process.env fora da pasta config
+  G5 api/src/integrations/ai-client.ts:76 process.env fora da pasta config
+  G5 api/src/integrations/ai-client.ts:83 process.env fora da pasta config
+  G5 api/src/jobs/triage-worker.ts:5 process.env fora da pasta config
+  G5 api/src/jobs/triage-worker.ts:8 process.env fora da pasta config
+  G5 api/src/main.ts:3 process.env fora da pasta config
+  G12 api/src/main.ts:6 endereço ou caminho local fixo em template
+  G5 api/src/services/attachment-service.ts:10 process.env fora da pasta config
+  G12 api/src/services/attachment-service.ts:10 endereço ou caminho local fixo
+  G5 web/src/api/client.ts:1 import.meta fora de web/src/config/
+  G12 web/src/api/client.ts:1 endereço ou caminho local fixo
+  G5 web/src/api/tickets.ts:79 import.meta fora de web/src/config/
+  G12 web/src/api/tickets.ts:79 endereço ou caminho local fixo
+  G5 web/src/pages/TicketDetailPage.tsx:89 import.meta fora de web/src/config/
+  G12 web/src/pages/TicketDetailPage.tsx:89 endereço ou caminho local fixo
+  api/src/main.ts: endereço ou caminho local fixo em template
+  api/src/services/attachment-service.ts: endereço ou caminho local fixo
+  web/src/api/client.ts: endereço ou caminho local fixo
+  web/src/api/tickets.ts: endereço ou caminho local fixo
+  web/src/pages/TicketDetailPage.tsx: endereço ou caminho local fixo
+  api/src/http/routes/attachments.ts: importa acesso a banco em http
+  api/src/http/routes/auth.ts: importa acesso a banco em http
+  api/src/http/routes/health.ts: importa acesso a banco em http
+  api/src/http/routes/stats.ts: importa acesso a banco em http
+  api/src/http/routes/tickets.ts: importa acesso a banco em http
+  Complemento AST para imports que ferramentas de grafo não encontrarem.
+  api/src/services/attachment-service.test.ts: serviço importa dependência HTTP
+  api/src/services/attachment-service.ts: serviço importa dependência HTTP
+  api/src/services/ticket-service.test.ts: serviço importa dependência HTTP
+  api/src/services/ticket-service.ts: serviço importa dependência HTTP
+  api/src/http/routes/tickets.ts: openai fora de api/src/integrations/
+  web/src/api/tickets.ts: front importa arquivo da API
+  web/src/pages/TicketDetailPage.tsx: front importa arquivo da API
+  api/src/services/ticket-service.ts: módulo participa de import circular
+  api/src/services/notification-service.ts: módulo participa de import circular
+  api/src/jobs/triage-worker.ts: @prisma/client fora de repositories
+  files: api/src/utils/legacy-sla.ts
+  dependencies: api/package.json lodash
+  exports: api/src/integrations/ai-client.ts suggestReply
+  exports: api/src/services/ticket-service.ts PAGE_SIZE
+  exports: api/src/services/ticket-service.ts calculateSlaDeadline
+  exports: api/src/repositories/user-repository.ts PrismaUserRepository
+  exports: api/src/repositories/ticket-repository.ts PrismaTicketRepository
+  exports: api/src/repositories/reply-repository.ts PrismaReplyRepository
+  exports: api/src/repositories/attachment-repository.ts PrismaAttachmentRepository
+  types: api/src/repositories/attachment-repository.ts NewAttachment
+  exports: api/src/http/routes/tickets.ts toTicketJson
+  types: api/src/domain/ticket.ts Role
+  types: api/src/domain/ticket.ts TriageStatus
+  dependencies: web/package.json axios
+  exports: web/src/utils/format.ts formatCurrency
+  exports: web/src/api/client.ts ApiError
+  AGENTS.md: arquivo ausente
+  CLAUDE.md: não aponta para AGENTS.md
+  AGENTS.md não existe
+  CLAUDE.md não aponta para AGENTS.md
+  G2: remova variáveis/imports sem uso, any explícito e comentários de supressão.
+  G4: injete serviços nas rotas; acesso a dados deve ficar em services → repositories.
+  G5: leia variáveis de ambiente somente em api/src/config ou web/src/config.
+  G6: mantenha serviços independentes de Express, Multer e da camada HTTP.
+  G7: mantenha o cliente OpenAI em api/src/integrations.
+  G8: mantenha tipos do front locais em web/src.
+  G9: quebre o ciclo extraindo tipos ou contratos para um módulo de domínio.
+  G10: remova arquivos, exports e dependências sem uso.
+  G11: importe Prisma somente em api/src/repositories.
+  G12: injete endereços e portas pela configuração da cópia.
+  G13: corrija os comandos, caminhos e tamanho do AGENTS.md.
+Violações (70):
+G2 api/src/http/errors.ts
+G2 api/src/http/middlewares/auth.ts
+G2 api/src/http/routes/stats.ts
+G2 api/src/http/routes/tickets.ts
+G2 api/src/integrations/ai-client.ts
+G2 api/src/jobs/triage-worker.ts
+G2 api/src/repositories/attachment-repository.ts
+G2 api/src/repositories/reply-repository.ts
+G2 api/src/repositories/ticket-repository.ts
+G2 api/src/repositories/user-repository.ts
+G2 api/src/services/attachment-service.test.ts
+G2 api/src/services/attachment-service.ts
+G2 api/src/services/auth-service.test.ts
+G2 api/src/services/auth-service.ts
+G2 api/src/services/ticket-service.test.ts
+G2 api/src/services/ticket-service.ts
+G2 api/vitest.integration.config.mts
+G2 web/src/pages/LoginPage.tsx
+G2 web/src/pages/NewTicketPage.tsx
+G2 web/src/pages/RegisterPage.tsx
+G2 web/src/pages/StatsPage.tsx
+G2 web/src/pages/TicketDetailPage.tsx
+G2 web/src/pages/TicketsPage.tsx
+G4 api/src/http/routes/attachments.ts
+G4 api/src/http/routes/auth.ts
+G4 api/src/http/routes/health.ts
+G4 api/src/http/routes/stats.ts
+G4 api/src/http/routes/tickets.ts
+G5 api/src/http/middlewares/auth.ts
+G5 api/src/http/routes/tickets.ts
+G5 api/src/integrations/ai-client.ts
+G5 api/src/jobs/triage-worker.ts
+G5 api/src/main.ts
+G5 api/src/services/attachment-service.ts
+G5 web/src/api/client.ts
+G5 web/src/api/tickets.ts
+G5 web/src/pages/TicketDetailPage.tsx
+G6 api/src/services/attachment-service.test.ts
+G6 api/src/services/attachment-service.ts
+G6 api/src/services/ticket-service.test.ts
+G6 api/src/services/ticket-service.ts
+G7 api/src/http/routes/tickets.ts
+G8 web/src/api/tickets.ts
+G8 web/src/pages/TicketDetailPage.tsx
+G9 api/src/services/notification-service.ts
+G9 api/src/services/ticket-service.ts
+G10 api/package.json lodash
+G10 api/src/domain/ticket.ts Role
+G10 api/src/domain/ticket.ts TriageStatus
+G10 api/src/http/routes/tickets.ts toTicketJson
+G10 api/src/integrations/ai-client.ts suggestReply
+G10 api/src/repositories/attachment-repository.ts NewAttachment
+G10 api/src/repositories/attachment-repository.ts PrismaAttachmentRepository
+G10 api/src/repositories/reply-repository.ts PrismaReplyRepository
+G10 api/src/repositories/ticket-repository.ts PrismaTicketRepository
+G10 api/src/repositories/user-repository.ts PrismaUserRepository
+G10 api/src/services/ticket-service.ts calculateSlaDeadline
+G10 api/src/services/ticket-service.ts PAGE_SIZE
+G10 api/src/utils/legacy-sla.ts
+G10 web/package.json axios
+G10 web/src/api/client.ts ApiError
+G10 web/src/utils/format.ts formatCurrency
+G11 api/src/jobs/triage-worker.ts
+G12 api/src/main.ts
+G12 api/src/services/attachment-service.ts
+G12 web/src/api/client.ts
+G12 web/src/api/tickets.ts
+G12 web/src/pages/TicketDetailPage.tsx
+G13 AGENTS.md
+G13 CLAUDE.md
