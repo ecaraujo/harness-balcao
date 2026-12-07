@@ -79,3 +79,24 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - **Causa:** usei um caminho Linux num comando executado pelo shell Windows em vez de executar a inspeção dentro do WSL.
 - **Mudança no harness:** `docs/ambiente.md` explicará que caminhos impressos pelo `npm run up` pertencem ao ambiente Linux/WSL e como executar as verificações de arquivos nele (grupo 9).
 - **Commit:** pendente do commit de documentação que registra a correção.
+
+## Incidente 11 — caminho errado do executável dependency-cruiser
+
+- **O que aconteceu:** a verificação direta de `node_modules/dependency-cruiser/bin/depcruise.mjs` falhou com “Cannot find module”.
+- **Causa:** assumi o nome do arquivo do binário sem abrir o pacote instalado; o caminho real é `bin/dependency-cruiser.mjs`.
+- **Mudança no harness:** `scripts/gates/checks/dependencias.mjs` invoca o arquivo que existe e reporta a falha de ferramenta como violação se o executável não abrir.
+- **Commit:** `4694849` (`git show --stat 4694849`).
+
+## Incidente 12 — consulta JSON inline bloqueada pelo PowerShell
+
+- **O que aconteceu:** o comando inline para inspecionar a saída JSON das ferramentas foi interrompido pelo parser do PowerShell antes de rodar no WSL.
+- **Causa:** repeti quoting aninhado para JavaScript em `bash -c`, apesar do erro semelhante já registrado no incidente 8.
+- **Mudança no harness:** os parsers de relatórios serão testados em módulos `.mjs` versionados, executados diretamente pelo Node, sem código inline no shell.
+- **Commit:** pendente; será preenchido após o commit com parsers e testes.
+
+## Incidente 13 — G13 usava uma variável de resultado inexistente
+
+- **O que aconteceu:** `npm run gates -- --only G13` terminou com `ReferenceError: violacoes is not defined`.
+- **Causa:** a função declara `violations`, mas retornava uma variável local chamada `violacoes`.
+- **Mudança no harness:** `scripts/gates/checks/g13-agents.mjs` agora serializa `violacoes: violations` e o teste de linha de base é repetido.
+- **Commit:** pendente; será preenchido após o commit da correção.
