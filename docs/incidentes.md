@@ -107,3 +107,17 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - **Causa:** usei quoting aninhado para texto com crases em vez de uma edição de arquivo direta.
 - **Mudança no harness:** `AGENTS.md` incluirá a orientação para editar documentação com patch de arquivo, sem embutir Markdown em comando shell (grupo 9).
 - **Commit:** pendente do commit de documentação que registra a orientação.
+
+## Incidente 15 — verificador CDP executado no ambiente errado
+
+- **O que aconteceu:** a verificação headless falhou com `ECONNREFUSED 127.0.0.1:9222` ao consultar o Chrome iniciado no Windows.
+- **Causa:** executei o verificador no WSL, onde `localhost` não é o loopback do Chrome no Windows.
+- **Mudança no harness:** `AGENTS.md` indicará que o verificador CDP deve rodar no mesmo ambiente do navegador; os comandos Linux do projeto continuam no WSL (grupo 9).
+- **Commit:** pendente do commit que adiciona a espera.
+
+## Incidente 16 — espera de login assumia apenas cliente
+
+- **O que aconteceu:** a verificação ampliada da interface expirou após o login admin, aguardando o texto `Novo chamado`.
+- **Causa:** o helper de navegador fixava o indicador de login do perfil cliente.
+- **Mudança no harness:** `browser-flow-check.mjs` recebe o texto de sucesso esperado por perfil e verifica também o login admin e as estatísticas.
+- **Commit:** `d0d7900` (`git show --stat d0d7900`).
