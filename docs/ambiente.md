@@ -18,13 +18,27 @@ O estado privado da cópia fica em `.balcao/estado.json`; logs ficam em `.balcao
 
 A seed pode ser executada novamente: as contas usam upsert e os chamados de exemplo só são criados quando ainda não existem. Assim, rodar `npm run up` pela segunda vez mantém as contas e não duplica os dados iniciais.
 
+Para conferir os títulos da seed diretamente no PostgreSQL, use literais de texto entre aspas simples (aspas duplas delimitam identificadores):
+
+```sql
+SELECT title, count(*)
+FROM "Ticket"
+WHERE title IN (
+  'Não consigo emitir a segunda via do boleto',
+  'Erro ao salvar o perfil',
+  'Dúvida sobre troca de senha'
+)
+GROUP BY title
+ORDER BY title;
+```
+
 Para parar somente a cópia atual:
 
 ```sh
 npm run down
 ```
 
-O comando encerra os grupos de processos guardados no estado daquela raiz e derruba somente o projeto Compose daquela cópia. Não remove o volume do banco nem os anexos. Não encerre processos por porta nem use `docker compose down` sem o projeto da cópia.
+O comando encerra os grupos de processos guardados no estado daquela raiz e derruba somente o projeto Compose daquela cópia. Não remove o volume do banco, os anexos, `api/.env` nem `web/.env.local`; esses arquivos de configuração persistem para a próxima subida. Não encerre processos por porta nem use `docker compose down` sem o projeto da cópia.
 
 ## Duas worktrees
 
@@ -37,6 +51,8 @@ npm run up
 ```
 
 Cada raiz tem identidade e projeto Docker próprios, reserva as portas registradas nas outras worktrees, gera o seu `.env`, configura o CORS e a URL do Vite para a própria API, guarda anexos sob a própria `.balcao/uploads/` e inicia seu próprio worker. Consulte a saída de cada `npm run up`; não presuma números de porta. Para parar B, execute `npm run down` dentro de B; isso não afeta A.
+
+Os caminhos impressos são do sistema em que o comando foi executado. Se a saída mostrar `/tmp/...` ou `/mnt/...` no WSL, inspecione anexos e logs num shell WSL (por exemplo, `ls -la /tmp/copia-a/.balcao/uploads`), não no PowerShell do Windows.
 
 ## Testes
 
