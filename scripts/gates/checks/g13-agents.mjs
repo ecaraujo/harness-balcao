@@ -4,12 +4,31 @@ import { join, resolve } from 'node:path';
 
 const knownExtension = /\.(md|mjs|cjs|js|ts|tsx|json|sh|yml|yaml|sql|prisma|txt|toml)$/i;
 export function extractBackticks(text) { return [...text.matchAll(/\x60([^\x60]+)\x60/g)].map((match) => match[1]); }
+export function extractMarkdownLinks(text) { return [...text.matchAll(/\[[^\]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)/g)].map((match) => match[1]); }
 export function isPathReference(value) {
-  return (value.includes('/') || knownExtension.test(value)) && !/\s|<|\*|\{|http/i.test(value);
+  return (value.includes('/') || knownExtension.test(value)) && !/^[-#]|\s|<|\*|\{|https?:|mailto:/i.test(value);
 }
 
 async function exists(path) {
   try { await access(path, constants.F_OK); return true; } catch { return false; }
+}
+
+export async function findMissingPaths(root, text) {
+  const references = [];
+  for (const item of extractBackticks(text)) {
+    // Check every path-like token, including arguments embedded in commands.
+    for (const token of item.split(/\s+/)) {
+      const candidate = token.replace(/^['"`]+|['"`,;:.)]+$/g, '').replace(/:\d+$/, '');
+      if (isPathReference(candidate)) references.push(candidate);
+    }
+  }
+  for (const target of extractMarkdownLinks(text)) {
+    const candidate = target.split(/[?#]/, 1)[0];
+    if (candidate && !/^(?:[a-z]+:|\/|#)/i.test(candidate)) references.push(candidate);
+  }
+  const missing = [];
+  for (const path of new Set(references)) if (!(await exists(resolve(root, path)))) missing.push(path);
+  return missing;
 }
 
 export async function run({ root }) {
@@ -25,13 +44,9 @@ export async function run({ root }) {
   const lines = text.split(/\r?\n/);
   const lineCount = lines.length - (lines.at(-1) === '' ? 1 : 0);
   if (lineCount > 60) { violations.push({ id: 'G13', arquivo: 'AGENTS.md', detalhe: lineCount + ' linhas; máximo 60' }); details.push('AGENTS.md tem ' + lineCount + ' linhas (máximo 60)'); }
-  for (const item of extractBackticks(text)) {
-    if (!isPathReference(item)) continue;
-    const path = item.replace(/:\d+$/, '');
-    if (!(await exists(resolve(root, path)))) {
-      violations.push({ id: 'G13', arquivo: 'AGENTS.md', detalhe: 'caminho inexistente: ' + path });
-      details.push('caminho inexistente: ' + path);
-    }
+  for (const path of await findMissingPaths(root, text)) {
+    violations.push({ id: 'G13', arquivo: 'AGENTS.md', detalhe: 'caminho inexistente: ' + path });
+    details.push('caminho inexistente: ' + path);
   }
   const rootPkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
   const packages = new Map([['.', rootPkg]]);

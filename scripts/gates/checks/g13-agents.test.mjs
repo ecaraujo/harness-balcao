@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { extractBackticks, isPathReference } from './g13-agents.mjs';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { extractBackticks, extractMarkdownLinks, findMissingPaths, isPathReference } from './g13-agents.mjs';
 
 test('extracts inline references and commands', () => {
   const tick = String.fromCharCode(96);
@@ -13,4 +16,21 @@ test('path detection skips placeholders, globs, URLs, and commands', () => {
   assert.equal(isPathReference('api/src/**/*.ts'), false);
   assert.equal(isPathReference('http://localhost:4000'), false);
   assert.equal(isPathReference('npm run up'), false);
+});
+
+test('finds nonexistent paths embedded in commands between backticks', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'g13-command-'));
+  try {
+    await mkdir(join(root, 'docs'));
+    assert.deepEqual(await findMissingPaths(root, '`cat docs/nao-existe.md`'), ['docs/nao-existe.md']);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('finds broken relative Markdown links', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'g13-link-'));
+  try {
+    await writeFile(join(root, 'AGENTS.md'), '[x](docs/nao-existe.md)');
+    assert.deepEqual(extractMarkdownLinks('[x](docs/nao-existe.md)'), ['docs/nao-existe.md']);
+    assert.deepEqual(await findMissingPaths(root, '[x](docs/nao-existe.md)'), ['docs/nao-existe.md']);
+  } finally { await rm(root, { recursive: true, force: true }); }
 });
