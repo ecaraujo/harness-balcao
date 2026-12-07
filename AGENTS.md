@@ -26,6 +26,7 @@
 - Não edite arquivos `.env` gerados por `npm run up`; instale dependências com `npm ci`, nunca `npm install`.
 - Não use supressões de lint/tipo nem exclusões que escondam `api/src/` ou `web/src/`.
 - Não mate processos por porta; use `npm run down` na cópia certa.
+- Ao gerar Markdown pelo shell, use heredoc literal ou patch para preservar crases.
 
 ## Detalhes
 - [Ambiente](docs/ambiente.md), [gates](docs/gates.md), [incidentes](docs/incidentes.md) e [ENUNCIADO](ENUNCIADO.md).
