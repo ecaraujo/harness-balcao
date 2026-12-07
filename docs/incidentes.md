@@ -106,14 +106,14 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - **O que aconteceu:** a tentativa de atualizar o hash do incidente 12 com um script Python embutido em `bash -lc` falhou antes de gravar o arquivo; o shell tratou as crases do Markdown como substituição de comando.
 - **Causa:** usei quoting aninhado para texto com crases em vez de uma edição de arquivo direta.
 - **Mudança no harness:** `AGENTS.md` incluirá a orientação para editar documentação com patch de arquivo, sem embutir Markdown em comando shell (grupo 9).
-- **Commit:** pendente do commit de documentação que registra a orientação.
+- **Commit:** `1c41d71` (`git show --stat 1c41d71`).
 
 ## Incidente 15 — verificador CDP executado no ambiente errado
 
 - **O que aconteceu:** a verificação headless falhou com `ECONNREFUSED 127.0.0.1:9222` ao consultar o Chrome iniciado no Windows.
 - **Causa:** executei o verificador no WSL, onde `localhost` não é o loopback do Chrome no Windows.
 - **Mudança no harness:** `AGENTS.md` indicará que o verificador CDP deve rodar no mesmo ambiente do navegador; os comandos Linux do projeto continuam no WSL (grupo 9).
-- **Commit:** pendente do commit que adiciona a espera.
+- **Commit:** `1c41d71` (`git show --stat 1c41d71`).
 
 ## Incidente 16 — espera de login assumia apenas cliente
 
@@ -127,25 +127,25 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - **O que aconteceu:** o comando `npm run down && test ! -e api/.env && npm --prefix api test` parou no `test`, porque `down` derruba os serviços, mas mantém o `.env` gerado.
 - **Causa:** assumi que a derrubada também removeria arquivos locais sem conferir `scripts/ambiente/down.mjs`.
 - **Mudança no harness:** `docs/ambiente.md` documentará que `down` encerra processos e containers sem apagar os arquivos da cópia; o passo de teste renomeará `.env` temporariamente (grupo 9).
-- **Commit:** pendente do commit de documentação.
+- **Commit:** `1c41d71` (`git show --stat 1c41d71`).
 
 ## Incidente 18 — clone local atravessou sistemas de arquivos
 
 - **O que aconteceu:** `git clone --local` do checkout em `/mnt/c` para `/tmp` falhou com `Invalid cross-device link`.
 - **Causa:** a opção `--local` tentou criar hard links entre o NTFS montado no WSL e o filesystem Linux.
 - **Mudança no harness:** `docs/ambiente.md` registrará que cópias entre esses filesystems devem usar clone normal (sem `--local`); a validação será refeita dessa forma.
-- **Commit:** pendente do commit de documentação.
+- **Commit:** `1c41d71` (`git show --stat 1c41d71`).
 
 ## Incidente 19 — quoting aninhado ao executar printf do hook
 
 - **O que aconteceu:** a tentativa de passar o `printf` literal por PowerShell e `wsl bash -lc` falhou no parser de aspas antes de criar o fixture.
 - **Causa:** embuti aspas simples e duplas do comando do ENUNCIADO em mais uma camada de shell.
 - **Mudança no harness:** `AGENTS.md` explicará que os comandos `printf` literais do hook devem ser digitados no shell WSL do clone, sem quoting intermediário do PowerShell (grupo 9).
-- **Commit:** pendente do commit de documentação.
+- **Commit:** `1c41d71` (`git show --stat 1c41d71`).
 
 ## Incidente 20 — clone de teste sem identidade local do Git
 
 - **O que aconteceu:** os dois commits negativos e o commit limpo falharam antes de executar o hook, pois o clone não tinha `user.name` configurado.
 - **Causa:** presumi que o clone descartável herdaria a identidade Git do ambiente.
 - **Mudança no harness:** `docs/gates.md` mostrará como configurar `user.name` e `user.email` localmente no clone descartável antes dos testes do hook; a validação será repetida após isso (grupo 9).
-- **Commit:** pendente do commit de documentação.
+- **Commit:** `1c41d71` (`git show --stat 1c41d71`).
