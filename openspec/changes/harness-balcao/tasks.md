@@ -95,7 +95,7 @@
 ## 10. Registro de incidentes (Req. 4)
 
 - [ ] 10.1 Consolidar `docs/incidentes.md` no formato D15 com **pelo menos três** erros reais dos agentes usados (Codex e, depois do code review, Claude Code), cada um com a mudança no harness e o hash do commit dessa mudança. Verificar: para cada hash, `git show --stat <hash>` mostra commit existente que altera `scripts/`, `.githooks/`, configuração de gate, `AGENTS.md`, `CLAUDE.md` ou `docs/`.
-- [ ] 10.2 Revisar o `AGENTS.md` com o aprendizado dos incidentes (cortar o que não ajudou, adicionar a regra que teria evitado o erro), mantendo ≤ 60 linhas. Verificar: `npm run gates` completo sai 0. Commitar.
+- [x] 10.2 Revisar o `AGENTS.md` com o aprendizado dos incidentes (cortar o que não ajudou, adicionar a regra que teria evitado o erro), mantendo ≤ 60 linhas. Verificar: `npm run gates` completo sai 0. Commitar.
 
 ## 11. Verificação final (fluxo do avaliador, ponta a ponta)
 
