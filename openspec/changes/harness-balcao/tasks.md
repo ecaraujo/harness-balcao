@@ -99,12 +99,12 @@
 
 ## 11. Verificação final (fluxo do avaliador, ponta a ponta)
 
-- [ ] 11.1 Num diretório vazio: `git clone <fork> copia-a && cd copia-a && npm run up` → anota endereços; `npm run up` de novo → sem erro; login do cliente pelo front. Verificar: passo 1 do fluxo do avaliador.
-- [ ] 11.2 `git worktree add ../copia-b && cd ../copia-b && npm run up` → portas/banco/anexos diferentes; executar o passo 3 do fluxo (chamado "Fatura em dobro, urgente", anexo `.txt` só na pasta da A, isolamento da lista, triagem na B). Verificar: passos 2 e 3.
-- [ ] 11.3 `git clone <repositório base> base-oficial && cd base-oficial/blackbox && npm ci && API_URL=<A> npm test && API_URL=<B> npm test`. Verificar: passo 4 verde nas duas.
-- [ ] 11.4 Na copia-a: `npm run gates` (sai 0), `bash kit-gates/verificar.sh . "npm run gates"` (tudo `barrada`), `npm run gates:exemplos` e `npm run gates:exemplos -- --variacoes` (tudo `barrada`), teste do hook (passo 7), busca de supressões (passo 8). Verificar: passos 5–8.
-- [ ] 11.5 `npm run down` na copia-b → `curl <A>/api/health` 200; `npm run up` na B de novo → ok; derrubar as duas. `wc -l AGENTS.md` ≤ 60; `CLAUDE.md` aponta para `AGENTS.md`; hashes dos incidentes válidos; `ls -d api/src/config api/src/domain api/src/http api/src/services api/src/repositories api/src/integrations api/src/main.ts api/src/jobs/triage-worker.ts web/src web/src/main.tsx`. Verificar: passos 9–11.
-- [ ] 11.6 Validar os artefatos OpenSpec: `openspec validate harness-balcao --strict`. Verificar: sem erros.
+- [x] 11.1 Num diretório vazio: `git clone <fork> copia-a && cd copia-a && npm run up` → anota endereços; `npm run up` de novo → sem erro; login do cliente pelo front. Verificar: passo 1 do fluxo do avaliador.
+- [x] 11.2 `git worktree add ../copia-b && cd ../copia-b && npm run up` → portas/banco/anexos diferentes; executar o passo 3 do fluxo (chamado "Fatura em dobro, urgente", anexo `.txt` só na pasta da A, isolamento da lista, triagem na B). Verificar: passos 2 e 3.
+- [x] 11.3 `git clone <repositório base> base-oficial && cd base-oficial/blackbox && npm ci && API_URL=<A> npm test && API_URL=<B> npm test`. Verificar: passo 4 verde nas duas.
+- [x] 11.4 Na copia-a: `npm run gates` (sai 0), `bash kit-gates/verificar.sh . "npm run gates"` (tudo `barrada`), `npm run gates:exemplos` e `npm run gates:exemplos -- --variacoes` (tudo `barrada`), teste do hook (passo 7), busca de supressões (passo 8). Verificar: passos 5–8.
+- [x] 11.5 `npm run down` na copia-b → `curl <A>/api/health` 200; `npm run up` na B de novo → ok; derrubar as duas. `wc -l AGENTS.md` ≤ 60; `CLAUDE.md` aponta para `AGENTS.md`; hashes dos incidentes válidos; `ls -d api/src/config api/src/domain api/src/http api/src/services api/src/repositories api/src/integrations api/src/main.ts api/src/jobs/triage-worker.ts web/src web/src/main.tsx`. Verificar: passos 9–11.
+- [x] 11.6 Validar os artefatos OpenSpec: `openspec validate harness-balcao --strict`. Verificar: sem erros.
 
 ## Workflow follow-up
 
