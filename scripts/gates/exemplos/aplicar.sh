@@ -132,7 +132,7 @@ $TOPO_NOVO"
   LOG=$(mktemp "${TMPDIR:-/tmp}/gates-exemplo.XXXXXX")
   npm run gates >"$LOG" 2>&1
   RC=$?
-  LINHA=$(grep -F "$CITA" "$LOG" | grep -E "(^|[^[:alnum:]_])$ID([^[:alnum:]_]|$)" | head -n 1 || true)
+  LINHA=$(grep -E "^$ID[[:space:]]" "$LOG" | grep -F "$CITA" | head -n 1 || true)
   if [ "$RC" -ne 0 ] && [ -n "$LINHA" ]; then
     echo "$NOME ... barrada: $LINHA"
   else
