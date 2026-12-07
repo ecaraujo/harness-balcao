@@ -28,8 +28,8 @@
 
 ## 2. Ambiente — seed idempotente (Req. 1)
 
-- [ ] 2.1 Reescrever `api/prisma/seed.ts` conforme D8 (upsert dos 3 usuários com update de `name`, `role`, `passwordHash`; chamados de exemplo criados só se não existirem por `title`+`customerId`; mesmos dados e mesma linha `seed ok: …`). Nesta etapa a seed ainda pode usar o `PrismaClient` próprio; ela passa a usar `src/repositories/prisma` no grupo 6 (G11). Verificar: rodar `npm run seed` **três vezes** seguidas no mesmo banco — todas com código 0; `SELECT email, count(*) FROM "User" GROUP BY email` dá 1 para cada conta; `SELECT title, count(*) FROM "Ticket" GROUP BY title` dá 1 para cada chamado de exemplo.
-- [ ] 2.2 Verificar login das três contas após a terceira seed (`POST /api/auth/login`), e commitar `harness: seed idempotente`.
+- [x] 2.1 Reescrever `api/prisma/seed.ts` conforme D8 (upsert dos 3 usuários com update de `name`, `role`, `passwordHash`; chamados de exemplo criados só se não existirem por `title`+`customerId`; mesmos dados e mesma linha `seed ok: …`). Nesta etapa a seed ainda pode usar o `PrismaClient` próprio; ela passa a usar `src/repositories/prisma` no grupo 6 (G11). Verificar: rodar `npm run seed` **três vezes** seguidas no mesmo banco — todas com código 0; `SELECT email, count(*) FROM "User" GROUP BY email` dá 1 para cada conta; `SELECT title, count(*) FROM "Ticket" GROUP BY title` dá 1 para cada chamado de exemplo.
+- [x] 2.2 Verificar login das três contas após a terceira seed (`POST /api/auth/login`), e commitar `harness: seed idempotente`.
 
 ## 3. Ambiente — `npm run up` e `npm run down` (Req. 1)
 

@@ -43,3 +43,12 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - Mudança no harness: guardar o PID líder do grupo e encerrar o grupo completo
   durante `npm run down` (`scripts/ambiente/down.mjs`, grupo 3).
 - Commit: pendente do commit de harness da correção.
+
+## 6. A consulta de contagens usou aspas de identificador para os títulos
+- Agente: Codex
+- O que aconteceu: a seed passou três vezes, mas a consulta SQL de validação
+  falhou com “column ... does not exist” porque os títulos foram delimitados
+  com aspas duplas, que no PostgreSQL identificam colunas.
+- Mudança no harness: documentar uma consulta repetível com literais SQL
+  delimitados corretamente em `docs/ambiente.md` (grupo 9).
+- Commit: pendente do commit de harness da correção.
