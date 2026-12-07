@@ -27,9 +27,6 @@
 - Não edite arquivos `.env` gerados por `npm run up`; instale dependências com `npm ci`, nunca `npm install`.
 - Não use supressões de lint/tipo nem exclusões que escondam `api/src/` ou `web/src/`.
 - Não mate processos por porta; use `npm run down` na cópia certa.
-- Ao gerar Markdown pelo shell, use heredoc literal ou patch para preservar crases.
-- Em shells aninhados, confira o quoting de `$` e crases para o shell interno.
-- Execute os `printf` literais do hook diretamente no shell do clone, sem quoting aninhado.
 
 ## Detalhes
 - [Ambiente](docs/ambiente.md), [gates](docs/gates.md), [incidentes](docs/incidentes.md) e [ENUNCIADO](ENUNCIADO.md).

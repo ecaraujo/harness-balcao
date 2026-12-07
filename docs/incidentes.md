@@ -68,32 +68,20 @@ Cada entrada registra um erro observado e a mudança posterior no harness que re
 - Mudança no harness: `AGENTS.md` foi reduzido a instruções portáveis; notas de Windows/WSL foram movidas para `docs/ambiente.md`.
 - Commit: `7276d68` (`git show --stat 7276d68`)
 
-## 12. Crases de Markdown foram executadas ao preparar um caso manual
+## 12. O quoting de shell aninhado alterou comandos e conteúdo
 - Agente: Codex
-- O que aconteceu: crases numa string shell com aspas duplas executaram um `cat` não intencional; a causa foi interpolação de comando do Bash ao montar o teste.
-- Mudança no harness: `AGENTS.md` orienta usar heredoc literal ou patch ao gerar Markdown pelo shell.
-- Commit: `d4cad6f` (`git show --stat d4cad6f`)
+- O que aconteceu: ao preparar Markdown, consultar arquivos/SQL e executar os comandos literais do hook, crases, `$`, aspas e quebras de linha foram interpretados pela camada de shell errada.
+- Mudança no harness: notas de quoting foram movidas para o guia de ambiente WSL; as orientações sobre heredoc/patch, `$` e crases, `printf` literal e consulta SQL no `psql` interativo ficaram documentadas.
+- Commits: `d4cad6f`, `7222608`, `524e456` e `30abb23` (`git show --stat` para cada hash).
 
-## 13. A leitura do fluxo falhou por quoting de shell aninhado
+## 13. O teste do alocador dependia das portas reais das cópias
 - Agente: Codex
-- O que aconteceu: `sed` recebeu uma expressão incompleta porque `$p` foi expandido pelo Bash interno; a tentativa de leitura não alterou arquivos.
-- Mudança no harness: `AGENTS.md` lembra de verificar `$` e crases ao compor comandos para shells aninhados.
-- Commit: `7222608` (`git show --stat 7222608`)
+- O que aconteceu: o teste esperava portas padrão livres e falhava quando outra worktree do Balcão estava no ar.
+- Mudança no harness: o teste injeta bases altas e a documentação confirma que pode rodar com as cópias ativas.
+- Commit: `33344a1` (`git show --stat 33344a1`)
 
-## 14. O teste do hook não chegou a executar por quoting aninhado
+## 14. Defaults fixos em config/ escapavam da G12
 - Agente: Codex
-- O que aconteceu: o Bash rejeitou a linha de teste antes de executar porque as aspas simples do código foram escapadas na camada errada.
-- Mudança no harness: `AGENTS.md` orienta executar os `printf` literais do hook diretamente no shell do clone.
-- Commit: `524e456` (`git show --stat 524e456`)
-
-## 15. A leitura das pastas e da seed falhou por quoting SQL aninhado
-- Agente: Codex
-- O que aconteceu: o Bash rejeitou a linha antes de executar o `git grep` ou a consulta porque as aspas do SQL foram encaminhadas pela camada errada.
-- Mudança no harness: `docs/ambiente.md` orienta abrir o `psql` da cópia e colar nele a consulta SQL documentada.
-- Commit: `30abb23` (`git show --stat 30abb23`)
-
-## 16. O teste do alocador foi executado com a worktree B ativa
-- Agente: Codex
-- O que aconteceu: `npm run test:harness` esperava as portas seguintes livres, mas B reservava 4001, 5174 e 5433; depois de derrubar B, os 15 testes passaram.
-- Mudança no harness: `docs/gates.md` registra que os testes do alocador devem rodar sem outra cópia ocupando as portas que verificam.
-- Commit: `ba05cdf` (`git show --stat ba05cdf`)
+- O que aconteceu: a G12 ignorava `api/src/config/` e `web/src/config/`, permitindo defaults que direcionavam API, CORS ou anexos para outra cópia ou caminho compartilhado.
+- Mudança no harness: G12 também verifica config e testes; API/worker validam os valores por cópia na inicialização, o front exige `VITE_API_URL` e uma variação reproduz o caminho fixo em config.
+- Commit: `43a2a15` (`git show --stat 43a2a15`)
