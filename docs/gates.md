@@ -30,11 +30,11 @@ Dependency-cruiser recebe explicitamente `api/src`, `api/prisma`, `api/test`, `w
 - ESLint ignora somente `node_modules/` e `dist/`; dependency-cruiser exclui somente dist/; node_modules permanece no grafo, sem ser seguido. Nenhum deles remove arquivos de `api/src/` ou `web/src/`.
 - `api/knip.json` e `web/knip.json` declaram entradas e projetos que incluem o código-fonte completo; não usam `ignore`, `ignoreExportsUsedInFile` nem `ignoreDependencies`.
 - Os dois `tsconfig.json` incluem as pastas `src`; o Vitest inclui `src/**/*.test.ts`, como exige o contrato.
-- G5 e G12 deixam de aplicar suas verificações apenas em `api/src/config/` e `web/src/config/`, onde a configuração por cópia é definida. Essas são as exceções intencionais das regras.
+- Apenas G5 deixa de aplicar sua verificação em `api/src/config/` e `web/src/config/`, onde a leitura de ambiente é centralizada. G12 também verifica essas pastas e seus testes, para barrar defaults locais que possam misturar cópias.
 
 ## Execução
 
-`npm run test:harness` executa testes unitários do harness sem banco. Um teste do alocador verifica as próximas portas padrão (4001, 5174 e 5433); execute-o sem outra cópia do Balcão ocupando essas portas.
+`npm run test:harness` executa testes unitários do harness sem banco. Os testes do alocador injetam portas iniciais altas para não depender das portas usadas por outras cópias.
 
 Suba o ambiente com `npm run up`, confirme `npm run gates` verde e mantenha o Git limpo antes de rodar o kit do repositório base:
 

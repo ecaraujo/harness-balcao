@@ -60,28 +60,28 @@ export async function scanSource({ root }) {
     const scriptKind = file.endsWith(".tsx") || file.endsWith(".jsx") ? ts.ScriptKind.TSX : file.endsWith(".js") || file.endsWith(".mjs") || file.endsWith(".cjs") ? ts.ScriptKind.JS : ts.ScriptKind.TS;
     const source = ts.createSourceFile(file, sourceText, ts.ScriptTarget.Latest, true, scriptKind);
     const api = rel.startsWith("api/src/");
-    const allowedConfig = api ? rel.startsWith("api/src/config/") : rel.startsWith("web/src/config/");
+    const configPath = api ? rel.startsWith("api/src/config/") : rel.startsWith("web/src/config/");
     const local = [];
     const importedProcess = [];
     function visit(node) {
-      if (!allowedConfig && ts.isPropertyAccessExpression(node) && node.name.text === "env" && isProcessLike(node.expression)) add("G5", file, node, "process.env fora da pasta config");
-      if (!allowedConfig && ts.isElementAccessExpression(node) && (propertyName(node) === "env" || propertyName(node) === null) && isProcessLike(node.expression)) add("G5", file, node, "acesso a process.env fora da pasta config");
-      if (!allowedConfig && ts.isVariableDeclaration(node) && node.initializer && isProcessLike(node.initializer)) add("G5", file, node, "alias de process fora da pasta config");
-      if (!allowedConfig && ts.isVariableDeclaration(node) && node.initializer && isProcessLike(node.initializer) && ts.isObjectBindingPattern(node.name) && node.name.elements.some((element) => element.dotDotDotToken || ts.isIdentifier(element.name) && element.name.text === "env")) add("G5", file, node, "desestruturação de process.env fora da pasta config");
-      if (!allowedConfig && ts.isIdentifier(node) && node.text === "process" && !isProcessLike(node.parent) && !ts.isPropertyAccessExpression(node.parent) && !ts.isElementAccessExpression(node.parent) && !ts.isVariableDeclaration(node.parent)) add("G5", file, node, "uso de process fora da pasta config");
-      if (!allowedConfig && ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier) && ["process", "node:process"].includes(node.moduleSpecifier.text)) importedProcess.push(node);
-      if (!allowedConfig && ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference) && ts.isStringLiteral(node.moduleReference.expression) && ["process", "node:process"].includes(node.moduleReference.expression.text)) importedProcess.push(node);
+      if (!configPath && ts.isPropertyAccessExpression(node) && node.name.text === "env" && isProcessLike(node.expression)) add("G5", file, node, "process.env fora da pasta config");
+      if (!configPath && ts.isElementAccessExpression(node) && (propertyName(node) === "env" || propertyName(node) === null) && isProcessLike(node.expression)) add("G5", file, node, "acesso a process.env fora da pasta config");
+      if (!configPath && ts.isVariableDeclaration(node) && node.initializer && isProcessLike(node.initializer)) add("G5", file, node, "alias de process fora da pasta config");
+      if (!configPath && ts.isVariableDeclaration(node) && node.initializer && isProcessLike(node.initializer) && ts.isObjectBindingPattern(node.name) && node.name.elements.some((element) => element.dotDotDotToken || ts.isIdentifier(element.name) && element.name.text === "env")) add("G5", file, node, "desestruturação de process.env fora da pasta config");
+      if (!configPath && ts.isIdentifier(node) && node.text === "process" && !isProcessLike(node.parent) && !ts.isPropertyAccessExpression(node.parent) && !ts.isElementAccessExpression(node.parent) && !ts.isVariableDeclaration(node.parent)) add("G5", file, node, "uso de process fora da pasta config");
+      if (!configPath && ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier) && ["process", "node:process"].includes(node.moduleSpecifier.text)) importedProcess.push(node);
+      if (!configPath && ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference) && ts.isStringLiteral(node.moduleReference.expression) && ["process", "node:process"].includes(node.moduleReference.expression.text)) importedProcess.push(node);
 
-      if (!allowedConfig && !api && node.kind === ts.SyntaxKind.MetaProperty && node.keywordToken === ts.SyntaxKind.ImportKeyword && node.name.text === "meta") {
+      if (!configPath && !api && node.kind === ts.SyntaxKind.MetaProperty && node.keywordToken === ts.SyntaxKind.ImportKeyword && node.name.text === "meta") {
         const parent = node.parent;
         const allowed = ts.isPropertyAccessExpression(parent) && parent.expression === node && ["url", "hot", "glob", "resolve", "dirname", "filename"].includes(parent.name.text);
         if (!allowed) add("G5", file, node, "import.meta fora de web/src/config/");
       }
-      if (!allowedConfig && ts.isStringLiteralLike(node) && fixedAddress.test(node.text)) add("G12", file, node, "endereço ou caminho local fixo");
-      if (!allowedConfig && ts.isTemplateExpression(node)) {
+      if (ts.isStringLiteralLike(node) && fixedAddress.test(node.text)) add("G12", file, node, "endereço ou caminho local fixo");
+      if (ts.isTemplateExpression(node)) {
         for (const segment of [node.head, ...node.templateSpans.map((span) => span.literal)]) if (fixedAddress.test(segment.text)) add("G12", file, segment, "endereço ou caminho local fixo em template");
       }
-      if (!allowedConfig && ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "listen" && node.arguments[0] && ts.isNumericLiteral(node.arguments[0])) add("G12", file, node.arguments[0], "porta fixa em listen");
+      if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "listen" && node.arguments[0] && ts.isNumericLiteral(node.arguments[0])) add("G12", file, node.arguments[0], "porta fixa em listen");
 
       if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
         const spec = node.moduleSpecifier;

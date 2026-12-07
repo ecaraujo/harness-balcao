@@ -1,4 +1,5 @@
 import { config } from './config/env'
+import { requireCopyConfig } from './config/required'
 import { createAiClient } from './integrations/ai-client'
 import { createApp } from './http/app'
 import { healthRepository } from './repositories/health-repository'
@@ -13,12 +14,13 @@ import { SuggestionService } from './services/suggestion-service'
 import { TicketService } from './services/ticket-service'
 import { TokenService } from './services/token-service'
 
-const tokens = new TokenService(config.JWT_SECRET)
-const ai = createAiClient({ mode: config.AI_MODE, apiKey: config.OPENAI_API_KEY })
+const runtimeConfig = requireCopyConfig(config)
+const tokens = new TokenService(runtimeConfig.JWT_SECRET)
+const ai = createAiClient({ mode: runtimeConfig.AI_MODE, apiKey: runtimeConfig.OPENAI_API_KEY })
 const tickets = new TicketService(ticketRepository, replyRepository)
-const attachments = new AttachmentService(attachmentRepository, tickets, config.UPLOAD_DIR)
+const attachments = new AttachmentService(attachmentRepository, tickets, runtimeConfig.UPLOAD_DIR)
 const app = createApp({
-  corsOrigin: config.CORS_ORIGIN,
+  corsOrigin: runtimeConfig.CORS_ORIGIN,
   auth: new AuthService(userRepository),
   tokens,
   tickets,
@@ -28,6 +30,6 @@ const app = createApp({
   health: healthRepository,
 })
 
-app.listen(config.PORT, () => {
-  console.log(`API rodando na porta ${config.PORT}`)
+app.listen(runtimeConfig.PORT, () => {
+  console.log(`API rodando na porta ${runtimeConfig.PORT}`)
 })
