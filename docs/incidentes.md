@@ -175,3 +175,9 @@ Cada entrada documenta um erro observado durante o trabalho e aponta para o comm
 - O que aconteceu: a primeira tentativa de validar a consulta SQL documentada terminou com EOF de aspas no Bash, antes do PostgreSQL.
 - Mudança no harness: `AGENTS.md` instrui executar comandos no shell indicado sem aninhar quoting e usar `psql -c` diretamente no WSL.
 - Commit: `b7af40c` (`git show --stat b7af40c`)
+
+## 30. CLI rejeitou opção de fork para chamada com repositório
+- Agente: Codex
+- O que aconteceu: `gh repo fork <repositório> --remote=false` foi rejeitado porque essa versão do comando não aceita `--remote` quando o repositório é informado como argumento.
+- Mudança no harness: `AGENTS.md` orienta conferir a ajuda para o modo exato antes de combinar opções de uma CLI.
+- Commit: `8df0c94` (`git show --stat 8df0c94`)
