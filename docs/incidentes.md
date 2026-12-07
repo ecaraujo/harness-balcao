@@ -28,6 +28,13 @@
 - **Mudança no harness:** AGENTS.md instrui subir, confirmar gates verdes e só então validar status limpo e rodar o kit.
 - **Commit:** `465a16f` (`git show --stat 465a16f`).
 
+## Incidente 25 — caminho interno do kit presumido
+
+- **O que aconteceu:** a leitura de um modelo do kit falhou com `No such file or directory`.
+- **Causa:** supus a árvore de pastas do exemplo sem consultar o manifesto e a listagem real.
+- **Mudança no harness:** AGENTS.md instrui confirmar os caminhos de manifestos com `find` antes de abrir arquivos do kit.
+- **Commit:** `5204356` (`git show --stat 5204356`).
+
 Rascunho de incidentes observados no baseline. Os hashes serão preenchidos em
 um commit posterior ao commit de cada correção de harness, conforme D15.
 
