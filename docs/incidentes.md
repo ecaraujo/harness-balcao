@@ -42,6 +42,13 @@
 - **Mudança no harness:** `aplicar.sh` só aceita linhas finais iniciadas por `ID arquivo` e contendo a citação do manifesto.
 - **Commit:** `62a2453` (`git show --stat 62a2453`).
 
+## Incidente 27 — leitura em lote falhou no quoting PowerShell/WSL
+
+- **O que aconteceu:** a tentativa de exibir várias configurações com um loop e cabeçalhos `printf` falhou antes de abrir os arquivos.
+- **Causa:** comandos de shell com variáveis e formato iniciado por hífen foram passados por uma camada PowerShell/WSL.
+- **Mudança no harness:** AGENTS.md recomenda comandos diretos de leitura por arquivo e evita loops e cabeçalhos `printf` nesse contexto.
+- **Commit:** `8a85b7f` (`git show --stat 8a85b7f`).
+
 Rascunho de incidentes observados no baseline. Os hashes serão preenchidos em
 um commit posterior ao commit de cada correção de harness, conforme D15.
 
