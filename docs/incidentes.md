@@ -92,7 +92,7 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - **O que aconteceu:** o comando inline para inspecionar a saída JSON das ferramentas foi interrompido pelo parser do PowerShell antes de rodar no WSL.
 - **Causa:** repeti quoting aninhado para JavaScript em `bash -c`, apesar do erro semelhante já registrado no incidente 8.
 - **Mudança no harness:** os parsers de relatórios serão testados em módulos `.mjs` versionados, executados diretamente pelo Node, sem código inline no shell.
-- **Commit:** pendente; será preenchido após o commit com parsers e testes.
+- **Commit:** `b5eb8e6` (`git show --stat b5eb8e6`).
 
 ## Incidente 13 — G13 usava uma variável de resultado inexistente
 
@@ -100,3 +100,10 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - **Causa:** a função declara `violations`, mas retornava uma variável local chamada `violacoes`.
 - **Mudança no harness:** `scripts/gates/checks/g13-agents.mjs` agora serializa `violacoes: violations` e o teste de linha de base é repetido.
 - **Commit:** `c246d40` (`git show --stat c246d40`).
+
+## Incidente 14 — edição de Markdown por comando shell falhou
+
+- **O que aconteceu:** a tentativa de atualizar o hash do incidente 12 com um script Python embutido em `bash -lc` falhou antes de gravar o arquivo; o shell tratou as crases do Markdown como substituição de comando.
+- **Causa:** usei quoting aninhado para texto com crases em vez de uma edição de arquivo direta.
+- **Mudança no harness:** `AGENTS.md` incluirá a orientação para editar documentação com patch de arquivo, sem embutir Markdown em comando shell (grupo 9).
+- **Commit:** pendente do commit de documentação que registra a orientação.
