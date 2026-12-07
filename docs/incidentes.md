@@ -35,6 +35,13 @@
 - **Mudança no harness:** AGENTS.md instrui confirmar os caminhos de manifestos com `find` antes de abrir arquivos do kit.
 - **Commit:** `5204356` (`git show --stat 5204356`).
 
+## Incidente 26 — exemplo G13 aceitava uma dica como violação
+
+- **O que aconteceu:** o executor classificou o exemplo G13 como barrado usando a linha de orientação, que citava `AGENTS.md`, em vez da linha final da violação.
+- **Causa:** a busca aceitava qualquer ocorrência do ID e da citação no mesmo trecho, inclusive texto explicativo.
+- **Mudança no harness:** `aplicar.sh` só aceita linhas finais iniciadas por `ID arquivo` e contendo a citação do manifesto.
+- **Commit:** `62a2453` (`git show --stat 62a2453`).
+
 Rascunho de incidentes observados no baseline. Os hashes serão preenchidos em
 um commit posterior ao commit de cada correção de harness, conforme D15.
 
