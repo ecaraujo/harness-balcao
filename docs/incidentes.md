@@ -85,3 +85,9 @@ Cada entrada registra um erro observado e a mudança posterior no harness que re
 - O que aconteceu: o Bash rejeitou a linha de teste antes de executar porque as aspas simples do código foram escapadas na camada errada.
 - Mudança no harness: `AGENTS.md` orienta executar os `printf` literais do hook diretamente no shell do clone.
 - Commit: `524e456` (`git show --stat 524e456`)
+
+## 15. A leitura das pastas e da seed falhou por quoting SQL aninhado
+- Agente: Codex
+- O que aconteceu: o Bash rejeitou a linha antes de executar o `git grep` ou a consulta porque as aspas do SQL foram encaminhadas pela camada errada.
+- Mudança no harness: `docs/ambiente.md` orienta abrir o `psql` da cópia e colar nele a consulta SQL documentada.
+- Commit: `30abb23` (`git show --stat 30abb23`)
