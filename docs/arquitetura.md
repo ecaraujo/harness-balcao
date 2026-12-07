@@ -15,7 +15,7 @@ main.ts ──▶ config/env.ts
 
 ## Responsabilidade por camada
 
-- `api/src/config/`: único ponto de leitura de `process.env`; `config/env.ts` valida e aplica padrões.
+- `api/src/config/`: único ponto de leitura de `process.env`; `config/env.ts` converte valores de ambiente para o formato usado pela aplicação e aplica valores padrão. Ele não faz validação de schema.
 - `api/src/domain/`: tipos sem dependência de Express ou Prisma e `AppError` para erros do domínio.
 - `api/src/http/`: app Express, autenticação, rotas e tradução dos erros. As rotas recebem serviços e não importam Prisma nem repositórios.
 - `api/src/services/`: regras de negócio. Dependem de contratos de repositório, domínio e integrações, sem conhecer Express, Multer ou HTTP.
