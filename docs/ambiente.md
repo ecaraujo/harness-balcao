@@ -78,6 +78,6 @@ Execute os comandos a partir do diretório que contém o clone `base-oficial`. S
 
 Use a distribuição WSL 2 onde o Docker Desktop tem integração habilitada. Confirme no shell WSL com `docker --version` e `docker compose version`; se o comando não existir, habilite a distribuição em Docker Desktop → Settings → Resources → WSL integration.
 
-Para abrir o PostgreSQL da cópia, substitua `<projeto>` pelo nome de projeto Docker que `npm run up` imprimiu e execute `docker compose -p <projeto> exec db psql -U balcao -d balcao` no mesmo diretório do checkout.
+Para abrir o PostgreSQL da cópia, substitua `<projeto>` pelo nome de projeto Docker que `npm run up` imprimiu e execute `docker compose -p <projeto> exec db psql -U balcao -d balcao` no mesmo diretório do checkout. Cole consultas SQL no prompt do `psql`; isso evita encaminhar aspas e acentos por uma string de shell aninhada.
 
 O verificador de fluxo visual `node scripts/ambiente/browser-flow-check.mjs` acessa o Chrome via DevTools Protocol. No Windows, inicie o Chrome com `--remote-debugging-port=9222` e execute o verificador no host que consegue acessar essa porta; esse passo é apenas para a verificação visual, não para subir o Balcão.
