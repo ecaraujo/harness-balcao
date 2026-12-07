@@ -73,3 +73,9 @@ Cada entrada registra um erro observado e a mudança posterior no harness que re
 - O que aconteceu: crases numa string shell com aspas duplas executaram um `cat` não intencional; a causa foi interpolação de comando do Bash ao montar o teste.
 - Mudança no harness: `AGENTS.md` orienta usar heredoc literal ou patch ao gerar Markdown pelo shell.
 - Commit: `d4cad6f` (`git show --stat d4cad6f`)
+
+## 13. A leitura do fluxo falhou por quoting de shell aninhado
+- Agente: Codex
+- O que aconteceu: `sed` recebeu uma expressão incompleta porque `$p` foi expandido pelo Bash interno; a tentativa de leitura não alterou arquivos.
+- Mudança no harness: `AGENTS.md` lembra de verificar `$` e crases ao compor comandos para shells aninhados.
+- Commit: `7222608` (`git show --stat 7222608`)
