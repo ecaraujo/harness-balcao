@@ -20,6 +20,7 @@
 
 ## Cuidados para validações
 - No WSL, prefira `git grep` ou `grep`; `rg` pode não estar instalado.
+- Se o kit der erro de CRLF após alternar Windows/WSL, restaure `kit-gates/verificar.sh` com `git checkout -- kit-gates/verificar.sh`.
 - Use patch de arquivo para Markdown com crases; não embuta esse texto em comando shell.
 - Rode o verificador CDP `node scripts/ambiente/browser-flow-check.mjs` no Windows host onde o Chrome foi iniciado.
 - Ao copiar `/mnt/c` para `/tmp`, use clone normal, sem `--local` (hard links cruzam filesystems).
