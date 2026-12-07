@@ -91,3 +91,9 @@ Cada entrada registra um erro observado e a mudança posterior no harness que re
 - O que aconteceu: o Bash rejeitou a linha antes de executar o `git grep` ou a consulta porque as aspas do SQL foram encaminhadas pela camada errada.
 - Mudança no harness: `docs/ambiente.md` orienta abrir o `psql` da cópia e colar nele a consulta SQL documentada.
 - Commit: `30abb23` (`git show --stat 30abb23`)
+
+## 16. O teste do alocador foi executado com a worktree B ativa
+- Agente: Codex
+- O que aconteceu: `npm run test:harness` esperava as portas seguintes livres, mas B reservava 4001, 5174 e 5433; depois de derrubar B, os 15 testes passaram.
+- Mudança no harness: `docs/gates.md` registra que os testes do alocador devem rodar sem outra cópia ocupando as portas que verificam.
+- Commit: `ba05cdf` (`git show --stat ba05cdf`)
