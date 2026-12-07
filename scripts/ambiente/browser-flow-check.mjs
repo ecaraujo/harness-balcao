@@ -55,10 +55,10 @@ async function until(tab, expression, description, timeout = 15000) {
   }
   throw new Error(`Tempo esgotado aguardando ${description}`);
 }
-async function login(tab) {
+async function login(tab, email = "cliente@balcao.dev", password = "Cliente@123", successText = "Novo chamado") {
   await until(tab, "document.querySelectorAll('input').length >= 2", "formulário de login");
-  await tab.evaluate(`(() => { const inputs=[...document.querySelectorAll('input')]; for (const [index,value] of ['cliente@balcao.dev','Cliente@123'].entries()) { const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; setter.call(inputs[index],value); inputs[index].dispatchEvent(new Event('input',{bubbles:true})); } document.querySelector('button[type=submit]').click(); })()`);
-  await until(tab, "document.body.innerText.includes('Novo chamado')", "login no front");
+  await tab.evaluate(`(() => { const inputs=[...document.querySelectorAll('input')]; for (const [index,value] of ${JSON.stringify([email, password])}.entries()) { const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; setter.call(inputs[index],value); inputs[index].dispatchEvent(new Event('input',{bubbles:true})); } document.querySelector('button[type=submit]').click(); })()`);
+  await until(tab, `document.body.innerText.includes(${JSON.stringify(successText)})`, "login no front");
 }
 async function openTicket(tab, title) {
   await tab.evaluate("[...document.querySelectorAll('a')].find((link)=>link.innerText==='Novo chamado').click()");
@@ -74,13 +74,23 @@ await openTicket(a, titleA);
 await until(a, "document.body.innerText.includes('Financeiro / prioridade Urgente')", "triagem Financeiro / prioridade Urgente");
 await a.evaluate("(() => { const file=new File(['anexo de teste'], 'ui-verificacao.txt', {type:'text/plain'}); const transfer=new DataTransfer(); transfer.items.add(file); const input=document.querySelector('input[type=file]'); input.files=transfer.files; input.dispatchEvent(new Event('change',{bubbles:true})); document.querySelector('form:last-of-type button[type=submit]').click(); })()");
 await until(a, "document.body.innerText.includes('ui-verificacao.txt')", "upload de arquivo .txt");
+await a.evaluate(`(() => { const input=document.querySelector('textarea'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Resposta de verificação da interface'); input.dispatchEvent(new Event('input',{bubbles:true})); [...document.querySelectorAll('button')].find((button)=>button.innerText==='Enviar resposta').click(); })()`);
+await until(a, "document.body.innerText.includes('Resposta de verificação da interface')", "resposta na conversa");
+await a.evaluate("(() => { window.__downloadedFile=''; HTMLAnchorElement.prototype.click=function(){ window.__downloadedFile=this.download; }; [...document.querySelectorAll('button')].find((button)=>button.innerText==='Baixar').click(); })()");
+await until(a, "window.__downloadedFile==='ui-verificacao.txt'", "download do anexo pela interface");
+
+const admin = await page("http://localhost:5173");
+await login(admin, "admin@balcao.dev", "Admin@123", "Estatísticas");
+await admin.evaluate("location.href='/stats'");
+await until(admin, "document.body.innerText.includes('Por status') && document.body.innerText.includes('Por categoria') && document.body.innerText.includes('Por prioridade')", "estatísticas do admin");
 
 const b = await page("http://localhost:5174");
 await login(b);
 if (await b.evaluate(`document.body.innerText.includes(${JSON.stringify(titleA)})`)) throw new Error("Chamado da cópia A visível na lista da cópia B");
 await openTicket(b, "Chamado criado na cópia B");
 await until(b, "document.body.innerText.includes(' / prioridade ')", "triagem do chamado da cópia B");
-console.log("Front A/B: login concluído; chamado A triado em Financeiro / prioridade Urgente; .txt anexado; chamado A ausente na lista B; chamado B triado.");
+console.log("Front A/B: login do cliente e admin; lista, chamado novo, detalhe, triagem, resposta, upload e download; estatísticas; isolamento e triagem nas cópias A/B.");
 await a.close();
 await b.close();
+await admin.close();
 browser.close();
