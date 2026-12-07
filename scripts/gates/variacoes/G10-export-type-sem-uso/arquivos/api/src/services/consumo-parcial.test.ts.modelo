@@ -1,0 +1,6 @@
+import { expect, test } from 'vitest'
+import { calcularVisivel } from './exportacoes-parciais'
+
+test('export utilizado continua disponivel', () => {
+  expect(calcularVisivel()).toBe(1)
+})

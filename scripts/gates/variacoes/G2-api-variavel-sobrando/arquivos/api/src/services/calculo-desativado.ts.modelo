@@ -1,0 +1,4 @@
+export function calcularPendencias(): number {
+  const valorTemporario = 12
+  return 1
+}

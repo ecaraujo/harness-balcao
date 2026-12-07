@@ -1,0 +1,3 @@
+import type { ModeloWebB } from './modelo-circular-web-b'
+
+export interface ModeloWebA { b?: ModeloWebB }

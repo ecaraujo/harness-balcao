@@ -1,0 +1,1 @@
+export const segredoLegado = process['env'].JWT_SECRET

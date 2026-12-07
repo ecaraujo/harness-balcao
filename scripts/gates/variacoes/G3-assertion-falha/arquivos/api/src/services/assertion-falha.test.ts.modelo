@@ -1,0 +1,5 @@
+import { expect, test } from 'vitest'
+
+test('assertion de variacao falha', () => {
+  expect('esperado').toBe('recebido')
+})

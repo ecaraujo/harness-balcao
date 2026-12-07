@@ -1,0 +1,3 @@
+import type { TicketRepository } from '../repositories/ticket-repository'
+
+export type ContratoRota = TicketRepository

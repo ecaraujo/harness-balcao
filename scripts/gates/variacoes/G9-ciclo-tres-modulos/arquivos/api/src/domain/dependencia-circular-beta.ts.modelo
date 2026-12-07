@@ -1,0 +1,3 @@
+import { retornarGama } from './dependencia-circular-gama'
+
+export function retornarBeta(): number { return retornarGama() }

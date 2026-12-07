@@ -1,0 +1,3 @@
+import { retornarAlfa } from './dependencia-circular-alfa'
+
+export function retornarGama(): number { return retornarAlfa() }

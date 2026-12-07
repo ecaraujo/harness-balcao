@@ -1,0 +1,5 @@
+import { test } from 'vitest'
+
+test('erro de variacao', () => {
+  throw new Error('falha de teste intencional')
+})

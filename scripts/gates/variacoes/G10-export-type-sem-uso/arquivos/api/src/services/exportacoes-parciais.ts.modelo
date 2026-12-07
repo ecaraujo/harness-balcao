@@ -1,0 +1,2 @@
+export function calcularVisivel(): number { return 1 }
+export type TipoNaoConsumido = { legado: true }

@@ -1,0 +1,3 @@
+regra=G10
+cita=@fixture/variacao-inutil
+dependencia=web @fixture/variacao-inutil 1.0.0 devDependencies

@@ -1,0 +1,3 @@
+import { retornarBeta } from './dependencia-circular-beta'
+
+export function retornarAlfa(): number { return retornarBeta() }

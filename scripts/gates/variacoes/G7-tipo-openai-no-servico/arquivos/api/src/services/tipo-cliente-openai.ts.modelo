@@ -1,0 +1,1 @@
+export type ClienteOpenAI = typeof import('openai')

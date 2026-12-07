@@ -1,0 +1,4 @@
+export function PainelComErro() {
+  const quantidade: number = 'muitas'
+  return <span>{quantidade}</span>
+}
