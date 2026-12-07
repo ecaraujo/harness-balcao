@@ -181,3 +181,9 @@ Cada entrada documenta um erro observado durante o trabalho e aponta para o comm
 - O que aconteceu: `gh repo fork <repositório> --remote=false` foi rejeitado porque essa versão do comando não aceita `--remote` quando o repositório é informado como argumento.
 - Mudança no harness: `AGENTS.md` orienta conferir a ajuda para o modo exato antes de combinar opções de uma CLI.
 - Commit: `8df0c94` (`git show --stat 8df0c94`)
+
+## 31. Push pelo WSL aguardou credenciais ausentes
+- Agente: Codex
+- O que aconteceu: `git push` pelo WSL ficou aguardando porque aquele shell não tinha helper/autenticação GitHub configurados; o push pelo Git do Windows autenticado concluiu.
+- Mudança no harness: `AGENTS.md` avisa que credenciais variam entre shells e orienta publicar pelo shell autenticado.
+- Commit: `f9f0fda` (`git show --stat f9f0fda`)
