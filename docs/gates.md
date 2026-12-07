@@ -39,3 +39,12 @@ bash kit-gates/verificar.sh . "npm run gates"
 ```
 
 Os exemplos próprios precisam ser aplicados a partir de uma árvore limpa. `npm run gates:exemplos` verifica G11, G12 e G13; `npm run gates:exemplos -- --variacoes` verifica formas adicionais para G1–G10. O executor desfaz cada plantio e exige uma linha final que contenha o ID e o arquivo citado no manifesto.
+
+Para testar o hook num clone descartável, configure a identidade Git local antes de tentar os commits de prova:
+
+```sh
+git config user.name "Teste do hook"
+git config user.email "teste-do-hook@example.invalid"
+```
+
+Essas configurações ficam só no clone. O hook chama `scripts/gates/run.mjs --only G1,G2,G4,G5,G6,G7,G8,G9,G11,G12`; portanto, um erro de tipo e um erro de lint bloqueiam o commit antes de gravá-lo.
