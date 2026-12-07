@@ -1,52 +1,79 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { AttachmentService } from './attachment-service'
-import { TicketService } from './ticket-service'
+import { AppError } from '../domain/errors'
+import type { Attachment, CurrentUser, Ticket, UploadedFile } from '../domain/ticket'
+import type { AttachmentRepository } from '../repositories/attachment-repository'
 
-function fakeTicketService(ticket: any) {
+const directories: string[] = []
+function directory() {
+  const path = mkdtempSync(join(tmpdir(), 'balcao-attachment-test-'))
+  directories.push(path)
+  return path
+}
+
+afterEach(() => {
+  directories.splice(0).forEach((path) => rmSync(path, { recursive: true, force: true }))
+})
+
+const customer: CurrentUser = { id: 'c1', role: 'customer' }
+const ticket: Ticket = {
+  id: 't1', title: 'Teste', description: 'Descrição longa do chamado', status: 'open', category: null,
+  priority: null, triageStatus: 'pending', customerId: 'c1', assigneeId: null,
+  createdAt: new Date(), updatedAt: new Date(),
+}
+
+function fakeTicketService() {
   return {
-    getById: async (user: any, id: string) => {
+    async getById(user: CurrentUser, id: string) {
       if (id !== ticket.id || (user.role === 'customer' && user.id !== ticket.customerId)) {
-        const { HttpError } = await import('../http/errors')
-        throw new HttpError(404, 'not_found', 'Chamado não encontrado')
+        throw new AppError(404, 'not_found', 'Chamado não encontrado')
       }
       return ticket
     },
-  } as unknown as TicketService
+  }
 }
 
-const fakeAttachments = {
-  create: async (data: any) => ({ id: 'att1', createdAt: new Date(), ...data }),
-  findById: async () => null,
+function fakeAttachmentRepository(): AttachmentRepository {
+  return {
+    async create(data) {
+      return { id: 'att1', createdAt: new Date(), ...data }
+    },
+    async findById(): Promise<Attachment | null> {
+      return null
+    },
+  }
 }
 
-const ticket = { id: 't1', customerId: 'c1' }
+const plainFile: UploadedFile = { size: 10, mimetype: 'text/plain', originalname: 'a.txt', buffer: Buffer.from('teste') }
 
 describe('AttachmentService', () => {
-  const service = new AttachmentService(fakeAttachments, fakeTicketService(ticket))
-
-  it('exige arquivo', async () => {
-    const req: any = { user: { id: 'c1', role: 'customer' } }
-    await expect(service.upload(req, 't1')).rejects.toMatchObject({ status: 422 })
+  it('exige arquivo depois de validar o chamado', async () => {
+    const service = new AttachmentService(fakeAttachmentRepository(), fakeTicketService(), directory())
+    await expect(service.upload(customer, 't1', undefined)).rejects.toMatchObject({ status: 422, code: 'validation_error' })
   })
 
   it('recusa arquivo maior que 5 MB', async () => {
-    const req: any = {
-      user: { id: 'c1', role: 'customer' },
-      file: { size: 5 * 1024 * 1024 + 1, mimetype: 'text/plain', originalname: 'a.txt', buffer: Buffer.from('') },
-    }
-    await expect(service.upload(req, 't1')).rejects.toMatchObject({ status: 413, code: 'file_too_large' })
+    const service = new AttachmentService(fakeAttachmentRepository(), fakeTicketService(), directory())
+    await expect(service.upload(customer, 't1', { ...plainFile, size: 5 * 1024 * 1024 + 1 }))
+      .rejects.toMatchObject({ status: 413, code: 'file_too_large' })
   })
 
   it('recusa tipo não suportado', async () => {
-    const req: any = {
-      user: { id: 'c1', role: 'customer' },
-      file: { size: 10, mimetype: 'image/gif', originalname: 'a.gif', buffer: Buffer.from('') },
-    }
-    await expect(service.upload(req, 't1')).rejects.toMatchObject({ status: 415, code: 'unsupported_type' })
+    const service = new AttachmentService(fakeAttachmentRepository(), fakeTicketService(), directory())
+    await expect(service.upload(customer, 't1', { ...plainFile, mimetype: 'image/gif' }))
+      .rejects.toMatchObject({ status: 415, code: 'unsupported_type' })
   })
 
   it('não deixa outro cliente enviar', async () => {
-    const req: any = { user: { id: 'c2', role: 'customer' } }
-    await expect(service.upload(req, 't1')).rejects.toMatchObject({ status: 404 })
+    const service = new AttachmentService(fakeAttachmentRepository(), fakeTicketService(), directory())
+    await expect(service.upload({ id: 'c2', role: 'customer' }, 't1', undefined)).rejects.toMatchObject({ status: 404 })
+  })
+
+  it('persiste o arquivo e retorna o registro do anexo', async () => {
+    const service = new AttachmentService(fakeAttachmentRepository(), fakeTicketService(), directory())
+    await expect(service.upload(customer, 't1', plainFile)).resolves.toMatchObject({ originalName: 'a.txt', sizeBytes: 10 })
   })
 })

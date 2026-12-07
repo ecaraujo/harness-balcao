@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
-import { UserRepository } from '../repositories/user-repository'
+import type { UserRepository } from '../repositories/user-repository'
+import type { SerializedUser, User } from '../domain/ticket'
 
 export class EmailTakenError extends Error {}
 export class InvalidCredentialsError extends Error {}
@@ -16,12 +17,12 @@ export const loginSchema = z.object({
   password: z.string(),
 })
 
-export function serializeUser(user: any) {
+function serializeUser(user: User): SerializedUser {
   return { id: user.id, name: user.name, email: user.email, role: user.role }
 }
 
 export class AuthService {
-  constructor(private users: UserRepository) {}
+  constructor(private users: Pick<UserRepository, 'findById' | 'findByEmail' | 'create'>) {}
 
   async register(input: z.infer<typeof registerSchema>) {
     const existing = await this.users.findByEmail(input.email)
@@ -37,5 +38,10 @@ export class AuthService {
     const ok = await bcrypt.compare(input.password, user.passwordHash)
     if (!ok) throw new InvalidCredentialsError('E-mail ou senha inválidos')
     return serializeUser(user)
+  }
+
+  async getMe(id: string): Promise<SerializedUser | null> {
+    const user = await this.users.findById(id)
+    return user ? serializeUser(user) : null
   }
 }

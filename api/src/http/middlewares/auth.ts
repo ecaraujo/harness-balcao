@@ -1,32 +1,42 @@
-import { NextFunction, Request, Response } from 'express'
-import jwt from 'jsonwebtoken'
+import type { NextFunction, Request, RequestHandler, Response } from 'express'
+import type { CurrentUser, Role } from '../../domain/ticket'
+import { AppError } from '../../domain/errors'
+import type { TokenService } from '../../services/token-service'
 
-const secret = process.env.JWT_SECRET || 'dev-secret'
-
-export function signToken(user: { id: string; role: string }) {
-  return jwt.sign({ sub: user.id, role: user.role }, secret, { expiresIn: '8h' })
-}
-
-export function requireAuth(req: Request, res: Response, next: NextFunction) {
-  const header = req.headers.authorization
-  if (!header || !header.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'unauthorized', message: 'Token ausente' })
-  }
-  try {
-    const payload: any = jwt.verify(header.slice(7), secret)
-    ;(req as any).user = { id: payload.sub, role: payload.role }
-    next()
-  } catch (err) {
-    return res.status(401).json({ error: 'unauthorized', message: 'Token inválido' })
+declare module 'express-serve-static-core' {
+  interface Locals {
+    user?: CurrentUser
   }
 }
 
-export function requireRole(...roles: string[]) {
-  return (req: Request, res: Response, next: NextFunction) => {
-    const user = (req as any).user
+export function currentUser(res: Response): CurrentUser {
+  if (!res.locals.user) throw new AppError(401, 'unauthorized', 'Token inválido')
+  return res.locals.user
+}
+
+export function createAuth(tokens: TokenService) {
+  const requireAuth: RequestHandler = (req: Request, res: Response, next: NextFunction) => {
+    const header = req.headers.authorization
+    if (!header || !header.startsWith('Bearer ')) {
+      return res.status(401).json({ error: 'unauthorized', message: 'Token ausente' })
+    }
+    try {
+      res.locals.user = tokens.verify(header.slice(7))
+      return next()
+    } catch {
+      return res.status(401).json({ error: 'unauthorized', message: 'Token inválido' })
+    }
+  }
+
+  const requireRole = (...roles: Role[]): RequestHandler => (_req, res, next) => {
+    const user = res.locals.user
     if (!user || !roles.includes(user.role)) {
       return res.status(403).json({ error: 'forbidden', message: 'Sem permissão' })
     }
-    next()
+    return next()
   }
+
+  return { requireAuth, requireRole }
 }
+
+export type AuthMiddleware = ReturnType<typeof createAuth>
