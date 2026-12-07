@@ -1,10 +1,10 @@
-# Spec Delta
+# Ambiente local Specification
 
 ## Purpose
 
 Permite que qualquer agente ou pessoa suba e derrube o Balcão inteiro (banco, API, worker e front) com um comando, a partir de um clone limpo, com várias cópias do repositório rodando ao mesmo tempo sem conflito.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Subida com um comando a partir de clone limpo
 O repositório SHALL oferecer um comando único na raiz (`npm run up`) que, num clone limpo e sem nenhum outro passo, deixa no ar o Postgres da cópia, a API, o worker de triagem e o front, com dependências instaladas pelos lockfiles, Prisma Client gerado, migrations aplicadas e seed carregada. Pré-requisitos: só Linux ou macOS, Docker, Git e Node.js LTS.
@@ -86,3 +86,16 @@ Num clone novo, depois de `npm run up`, o hook de pre-commit versionado do repos
 #### Scenario: Hook configurado pela subida
 - **WHEN** `npm run up` termina num clone novo
 - **THEN** `git config core.hooksPath` aponta para a pasta versionada de hooks e um commit com erro de tipo é bloqueado
+
+### Requirement: Configuração de cópia obrigatória na inicialização
+O ambiente SHALL gerar `PORT`, `UPLOAD_DIR` e `CORS_ORIGIN` para API e worker e `VITE_API_URL` para o front em cada cópia. API e worker SHALL falhar no início com mensagem que indique `npm run up` se qualquer variável necessária à cópia estiver ausente ou inválida; o front SHALL lançar erro claro se `VITE_API_URL` estiver ausente. O parser da configuração da API continua importável sem `.env` e sem lançar erro.
+
+#### Scenario: Variável da cópia ausente na API
+- **GIVEN** uma cópia no ar e `UPLOAD_DIR` removida de `api/.env`
+- **WHEN** a API é iniciada
+- **THEN** o processo termina com código diferente de zero e uma mensagem que indica subir a cópia com `npm run up`
+
+#### Scenario: URL da API ausente no front
+- **GIVEN** `VITE_API_URL` ausente da configuração do front
+- **WHEN** o módulo de configuração do front é carregado
+- **THEN** ele lança `VITE_API_URL ausente: suba a cópia com npm run up`

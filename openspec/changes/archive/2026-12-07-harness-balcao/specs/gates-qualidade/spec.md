@@ -120,11 +120,15 @@ Regra própria. Os gates SHALL falhar com `G11 <arquivo>` quando `@prisma/client
 - **THEN** a lista final contém `G11` e o caminho desse arquivo
 
 ### Requirement: G12 — Sem endereço fixo no código
-Regra própria. Os gates SHALL falhar com `G12 <arquivo>` quando um literal de string ou template em `api/src/` ou `web/src/`, fora de `api/src/config/` e `web/src/config/`, contém `localhost`, `127.0.0.1`, `0.0.0.0`, um caminho em `/tmp/` ou uma URL com porta explícita. Motivação: endereços fixos (porta, CORS, URL da API, pasta de anexos) impediam duas cópias de rodar juntas.
+Regra própria. Os gates SHALL falhar com `G12 <arquivo>` quando um literal de string ou template em `api/src/` ou `web/src/`, inclusive `config/` e testes, contém `localhost`, `127.0.0.1`, `0.0.0.0`, um caminho em `/tmp/` ou uma URL com porta explícita. A exceção de `config/` vale somente para G5. Motivação: endereços fixos (porta, CORS, URL da API, pasta de anexos) impediam duas cópias de rodar juntas.
 
 #### Scenario: URL fixa no front
 - **WHEN** `web/src/x.ts` contém `'http://localhost:4000'`
 - **THEN** a lista final contém `G12 web/src/x.ts`
+
+#### Scenario: Caminho fixo na configuração da API
+- **WHEN** qualquer arquivo em `api/src/config/`, inclusive um teste, contém `'/tmp/balcao/uploads'`
+- **THEN** a lista final contém `G12` e o caminho desse arquivo
 
 ### Requirement: G13 — AGENTS.md não mente
 Regra própria. Os gates SHALL falhar com `G13 AGENTS.md` quando o `AGENTS.md` passa de 60 linhas, quando cita entre crases um caminho que não existe ou um script `npm run <nome>` que não existe no `package.json` correspondente, e com `G13 CLAUDE.md` quando o `CLAUDE.md` não aponta para o `AGENTS.md`. Motivação: o CLAUDE.md antigo mandava rodar comandos e abrir caminhos inexistentes.
@@ -141,7 +145,7 @@ Cada regra própria SHALL ter motivação documentada e pelo menos um exemplo de
 - **THEN** para cada regra própria os gates falham com a linha do ID e do arquivo esperado, e o repositório volta limpo ao final
 
 ### Requirement: Sem supressões nem exclusões
-O código em `api/src/` e `web/src/` SHALL passar nos gates sem comentários de supressão (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`) e nenhuma configuração de ferramenta de gate SHALL excluir arquivos dessas pastas, salvo a exceção que define a própria regra (como `api/src/config/` na G5 e as pastas `config/` na G12).
+O código em `api/src/` e `web/src/` SHALL passar nos gates sem comentários de supressão (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`) e nenhuma configuração de ferramenta de gate SHALL excluir arquivos dessas pastas, salvo a exceção que define a própria regra, como `api/src/config/` e `web/src/config/` na G5.
 
 #### Scenario: Busca por supressões
 - **WHEN** `git grep -n -E "eslint-disable|@ts-ignore|@ts-expect-error|@ts-nocheck" -- api/src web/src` é executado
