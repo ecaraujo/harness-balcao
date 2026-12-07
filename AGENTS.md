@@ -18,6 +18,7 @@
 - `api/src/services/` contém negócio e não depende de Express, Multer ou `api/src/http/` (G6).
 - `openai` só é importado em `api/src/integrations/`; Prisma só em `api/src/repositories/` (G7, G11).
 - `web/src/` não importa `api/`; API e web não têm ciclos de import (G8, G9).
+- G10 remove arquivos, exports e dependências sem uso; consulte `docs/gates.md`.
 - Não fixe endereço, porta ou caminho local na API nem no front (G12).
 - Use `api/src/domain/` para tipos e erros compartilhados; veja [arquitetura](docs/arquitetura.md).
 
