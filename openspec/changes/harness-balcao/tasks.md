@@ -20,11 +20,11 @@
 
 ## 1. Ambiente — base da cópia (Req. 1)
 
-- [ ] 1.1 Criar `package.json` na raiz conforme D1 (private, `type: module`, `engines.node >=22`, scripts `up`, `down`, `gates`, `gates:exemplos`, `test:harness`) **sem** devDependencies ainda; criar `.gitattributes` (D12: `* text=auto eol=lf`). Verificar: `npm run` lista os scripts; `git ls-files --eol` mostra LF para scripts.
-- [ ] 1.2 Atualizar `.gitignore` com `.balcao/`, `web/.env.local`, `*.local`, mantendo `node_modules`, `.env`, `dist`. Verificar: `git check-ignore .balcao/x web/.env.local api/.env` retorna os três.
-- [ ] 1.3 Parametrizar `docker-compose.yml` conforme D4 (porta `${BALCAO_DB_PORT:-5432}`, healthcheck `pg_isready`, sem `container_name`). Verificar: `BALCAO_DB_PORT=55432 docker compose -p balcao-teste up -d --wait` sobe saudável em 55432; `docker compose -p balcao-teste down -v`.
-- [ ] 1.4 Tornar a origem do CORS configurável: adicionar `CORS_ORIGIN` (padrão `http://localhost:5173`) em `api/src/config/env.ts` e usá-la em `api/src/http/app.ts` (a refatoração completa de config vem no grupo 6; aqui é o mínimo para isolar cópias). Atualizar `api/.env.example` (D5). Verificar: com `CORS_ORIGIN=http://localhost:5999`, `curl -si -H 'Origin: http://localhost:5999' <api>/api/health` devolve `Access-Control-Allow-Origin: http://localhost:5999`.
-- [ ] 1.5 `web/vite.config.ts`: porta de `process.env.WEB_PORT` com fallback 5173 e `strictPort: true` (D5/D10). Verificar: `WEB_PORT=5999 npm run dev` em `web/` sobe na 5999.
+- [x] 1.1 Criar `package.json` na raiz conforme D1 (private, `type: module`, `engines.node >=22`, scripts `up`, `down`, `gates`, `gates:exemplos`, `test:harness`) **sem** devDependencies ainda; criar `.gitattributes` (D12: `* text=auto eol=lf`). Verificar: `npm run` lista os scripts; `git ls-files --eol` mostra LF para scripts.
+- [x] 1.2 Atualizar `.gitignore` com `.balcao/`, `web/.env.local`, `*.local`, mantendo `node_modules`, `.env`, `dist`. Verificar: `git check-ignore .balcao/x web/.env.local api/.env` retorna os três.
+- [x] 1.3 Parametrizar `docker-compose.yml` conforme D4 (porta `${BALCAO_DB_PORT:-5432}`, healthcheck `pg_isready`, sem `container_name`). Verificar: `BALCAO_DB_PORT=55432 docker compose -p balcao-teste up -d --wait` sobe saudável em 55432; `docker compose -p balcao-teste down -v`.
+- [x] 1.4 Tornar a origem do CORS configurável: adicionar `CORS_ORIGIN` (padrão `http://localhost:5173`) em `api/src/config/env.ts` e usá-la em `api/src/http/app.ts` (a refatoração completa de config vem no grupo 6; aqui é o mínimo para isolar cópias). Atualizar `api/.env.example` (D5). Verificar: com `CORS_ORIGIN=http://localhost:5999`, `curl -si -H 'Origin: http://localhost:5999' <api>/api/health` devolve `Access-Control-Allow-Origin: http://localhost:5999`.
+- [x] 1.5 `web/vite.config.ts`: porta de `process.env.WEB_PORT` com fallback 5173 e `strictPort: true` (D5/D10). Verificar: `WEB_PORT=5999 npm run dev` em `web/` sobe na 5999.
 
 ## 2. Ambiente — seed idempotente (Req. 1)
 

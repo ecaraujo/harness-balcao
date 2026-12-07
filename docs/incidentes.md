@@ -34,3 +34,12 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - Mudança no harness: iniciar e controlar API, worker e front em grupos de
   processos persistentes com estado por cópia (`scripts/ambiente/up.mjs`, grupo 3).
 - Commit: pendente do commit de harness da correção.
+
+## 5. Ctrl+C deixou o processo filho da API vivo
+- Agente: Codex
+- O que aconteceu: interromper a sessão `npm run dev` encerrou o processo
+  supervisor, mas o filho `tsx watch` continuou escutando na porta 4000 e
+  causou `EADDRINUSE` na verificação seguinte.
+- Mudança no harness: guardar o PID líder do grupo e encerrar o grupo completo
+  durante `npm run down` (`scripts/ambiente/down.mjs`, grupo 3).
+- Commit: pendente do commit de harness da correção.

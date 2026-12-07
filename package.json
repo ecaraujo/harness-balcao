@@ -1,0 +1,16 @@
+{
+  "name": "balcao-harness",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "up": "node scripts/ambiente/up.mjs",
+    "down": "node scripts/ambiente/down.mjs",
+    "gates": "node scripts/gates/run.mjs",
+    "gates:exemplos": "bash scripts/gates/exemplos/aplicar.sh",
+    "test:harness": "node --test scripts/"
+  }
+}
