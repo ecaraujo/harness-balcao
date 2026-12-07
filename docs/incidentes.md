@@ -99,4 +99,4 @@ um commit posterior ao commit de cada correção de harness, conforme D15.
 - **O que aconteceu:** `npm run gates -- --only G13` terminou com `ReferenceError: violacoes is not defined`.
 - **Causa:** a função declara `violations`, mas retornava uma variável local chamada `violacoes`.
 - **Mudança no harness:** `scripts/gates/checks/g13-agents.mjs` agora serializa `violacoes: violations` e o teste de linha de base é repetido.
-- **Commit:** pendente; será preenchido após o commit da correção.
+- **Commit:** `c246d40` (`git show --stat c246d40`).
