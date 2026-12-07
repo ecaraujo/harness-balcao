@@ -56,8 +56,8 @@
 
 ## 5. Gates — corrigir o front (guiado pela saída)
 
-- [ ] 5.1 Criar `web/src/config/env.ts` (D10) e trocar as três leituras de `import.meta.env`/URL fixa (`api/client.ts`, `api/tickets.ts`, `pages/TicketDetailPage.tsx`) pela config/cliente. Verificar: `npm run gates -- --only G5,G12` sem linhas de `web/`.
-- [ ] 5.2 Tipos do front locais (`web/src/api/types.ts` ou em `tickets.ts`), removendo todo import de `api/` (D10). Verificar: `--only G8` sem violações; `--only G1` sem violações em `web/`.
+- [x] 5.1 Criar `web/src/config/env.ts` (D10) e trocar as três leituras de `import.meta.env`/URL fixa (`api/client.ts`, `api/tickets.ts`, `pages/TicketDetailPage.tsx`) pela config/cliente. Verificar: `npm run gates -- --only G5,G12` sem linhas de `web/`.
+- [x] 5.2 Tipos do front locais (`web/src/api/types.ts` ou em `tickets.ts`), removendo todo import de `api/` (D10). Verificar: `--only G8` sem violações; `--only G1` sem violações em `web/`.
 - [ ] 5.3 Remover `any` explícitos (`catch (err: any)` → `catch (err)` com `err instanceof Error ? err.message : String(err)`), imports de tipo com `import type`, `formatCurrency` e exports sem uso; `npm uninstall axios` em `web/`. Verificar: `--only G1,G2,G10` sem linhas de `web/`; subir com `npm run up` e conferir manualmente login, lista, novo chamado, detalhe com triagem, resposta, upload e download de anexo, estatísticas do admin — tudo igual ao comportamento da linha de base.
 
 ## 6. Gates — corrigir a API (guiado pela saída; G4 e G6 mexem em boa parte)

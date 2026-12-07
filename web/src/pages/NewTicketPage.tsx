@@ -1,4 +1,5 @@
-import { FormEvent, useState } from 'react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createTicket } from '../api/tickets'
 
@@ -16,8 +17,8 @@ export default function NewTicketPage() {
     try {
       const ticket = await createTicket(title, description)
       navigate(`/tickets/${ticket.id}`)
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setSaving(false)
     }
