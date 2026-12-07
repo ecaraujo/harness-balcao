@@ -7,6 +7,13 @@
 - **Mudança no harness:** AGENTS.md orienta usar `git grep` ou `grep` no WSL quando `rg` não estiver instalado.
 - **Commit:** `ae6279d` (`git show --stat ae6279d`).
 
+## Incidente 22 — kit Bash com CRLF no checkout WSL
+
+- **O que aconteceu:** `bash kit-gates/verificar.sh` falhou com `set: -\r` e erro de sintaxe.
+- **Causa:** o checkout WSL reteve a cópia CRLF criada antes da normalização dos arquivos de shell.
+- **Mudança no harness:** AGENTS.md explica como restaurar o script de teste em LF quando houver alternância entre Windows e WSL.
+- **Commit:** `601c527` (`git show --stat 601c527`).
+
 Rascunho de incidentes observados no baseline. Os hashes serão preenchidos em
 um commit posterior ao commit de cada correção de harness, conforme D15.
 
