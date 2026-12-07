@@ -1,0 +1,7 @@
+#!/bin/sh
+# Gates do pre-commit. Bloqueia o commit se falharem.
+#   G1 = tipos (tsc --noEmit em api/ e web/)
+#   G2 = lint (eslint, zero erro e zero warning)
+#   G4-G9, G11, G12 = regras de camada, env e endereço fixo (rápidas)
+# G3 (testes) e G10 (código morto) rodam no `npm run gates` completo.
+exec node scripts/gates/run.mjs --only G1,G2,G4,G5,G6,G7,G8,G9,G11,G12
