@@ -4,10 +4,11 @@ import net from "node:net";
 import { allocatePorts } from "./ports.mjs";
 
 test("allocator skips ports reserved by another worktree", async () => {
-  const ports = await allocatePorts(null, new Set([4000, 5173, 5432]));
-  assert.equal(ports.api, 4001);
-  assert.equal(ports.web, 5174);
-  assert.equal(ports.db, 5433);
+  const bases = { api: 64100, web: 64200, db: 64300 };
+  const ports = await allocatePorts(null, new Set(Object.values(bases)), new Set(), bases);
+  assert.equal(ports.api, 64101);
+  assert.equal(ports.web, 64201);
+  assert.equal(ports.db, 64301);
 });
 
 test("allocator preserves free existing ports", async () => {

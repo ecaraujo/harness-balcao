@@ -34,7 +34,7 @@ Dependency-cruiser recebe explicitamente `api/src`, `api/prisma`, `api/test`, `w
 
 ## Execução
 
-`npm run test:harness` executa testes unitários do harness sem banco. Os testes do alocador injetam portas iniciais altas para não depender das portas usadas por outras cópias.
+`npm run test:harness` executa testes unitários do harness sem banco. O teste de reservas injeta portas iniciais altas, fora das faixas usadas pelas cópias; pode rodar com outras cópias do Balcão no ar.
 
 Suba o ambiente com `npm run up`, confirme `npm run gates` verde e mantenha o Git limpo antes de rodar o kit do repositório base:
 
