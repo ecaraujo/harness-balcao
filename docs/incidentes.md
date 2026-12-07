@@ -187,3 +187,9 @@ Cada entrada documenta um erro observado durante o trabalho e aponta para o comm
 - O que aconteceu: `git push` pelo WSL ficou aguardando porque aquele shell não tinha helper/autenticação GitHub configurados; o push pelo Git do Windows autenticado concluiu.
 - Mudança no harness: `AGENTS.md` avisa que credenciais variam entre shells e orienta publicar pelo shell autenticado.
 - Commit: `f9f0fda` (`git show --stat f9f0fda`)
+
+## 32. PowerShell separou uma revisão de stash sem aspas
+- Agente: Codex
+- O que aconteceu: `git stash show --stat --include-untracked stash@{0}` falhou com argumentos extras porque PowerShell interpretou as chaves da revisão; a forma citada `"stash@{0}"` funcionou.
+- Mudança no harness: `AGENTS.md` orienta proteger revisões Git entre chaves quando comandos são executados no PowerShell.
+- Commit: `cb956d0` (`git show --stat cb956d0`)
