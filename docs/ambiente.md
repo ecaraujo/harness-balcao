@@ -73,3 +73,11 @@ Execute os comandos a partir do diretório que contém o clone `base-oficial`. S
 - Se a subida informar que uma API, o front ou o worker não ficou saudável, consulte o arquivo correspondente em `.balcao/logs/` e repita `npm run up` após corrigir a causa.
 - Se uma porta da cópia mudar entre subidas, use os endereços impressos novamente. A URL de API do front e a origem CORS são regeneradas juntas.
 - `npm run down` para processos e containers da cópia, mas mantém banco e anexos para a próxima subida.
+
+## Desenvolvimento no Windows (WSL)
+
+Use a distribuição WSL 2 onde o Docker Desktop tem integração habilitada. Confirme no shell WSL com `docker --version` e `docker compose version`; se o comando não existir, habilite a distribuição em Docker Desktop → Settings → Resources → WSL integration.
+
+Para abrir o PostgreSQL da cópia, substitua `<projeto>` pelo nome de projeto Docker que `npm run up` imprimiu e execute `docker compose -p <projeto> exec db psql -U balcao -d balcao` no mesmo diretório do checkout.
+
+O verificador de fluxo visual `node scripts/ambiente/browser-flow-check.mjs` acessa o Chrome via DevTools Protocol. No Windows, inicie o Chrome com `--remote-debugging-port=9222` e execute o verificador no host que consegue acessar essa porta; esse passo é apenas para a verificação visual, não para subir o Balcão.
